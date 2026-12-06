@@ -2,8 +2,8 @@
 
     streamlit run app/dashboard.py
 
-Pick a trained run, a model and a session (Kaggle development session or a ThermoBench
-scenario). Scrub through time, see the four temperatures with their upper bounds and
+Pick a trained run, a model and a session (a simulated ThermoBench scenario with its
+ground truth, or a recorded bench session). Scrub through time, see the four temperatures with their upper bounds and
 limits, the thermal headroom at that moment, and try what-if changes.
 """
 
@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from thermotwin import conformal, data  # noqa: E402
 from thermotwin.bench import scenarios  # noqa: E402
-from thermotwin.config import DEFAULT_LIMITS, GROUP, TARGETS  # noqa: E402
+from thermotwin.config import DEFAULT_LIMITS, GROUP, HOLDOUT_PROFILES, TARGETS  # noqa: E402
+from thermotwin.sim.simulators import LABELS as SIM_LABELS  # noqa: E402
 from thermotwin.headroom import HeadroomEngine  # noqa: E402
 from thermotwin.models import BaseModel  # noqa: E402
 
@@ -52,12 +53,20 @@ def scenario_frame(name: str) -> pd.DataFrame:
     return df
 
 
+@st.cache_data
+def thermobench(path: str) -> pd.DataFrame:
+    return pd.read_parquet(path)
+
+
+TB = ROOT / "data" / "thermobench" / "thermobench.parquet"
+
+
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
-    run = Path(st.text_input("Run folder", "runs/latest"))
+    run = Path(st.text_input("Run folder", "runs/final"))
     found = sorted(p.stem for p in (run / "models").glob("*.joblib")) if (run / "models").exists() else []
     if not found:
-        st.error(f"No models in {run / 'models'}. Train first: python -m thermotwin.train --synthetic --quick "
+        st.error(f"No models in {run / 'models'}. Run notebooks/02_feature_selection_and_training.ipynb first (it writes runs/final), or for a quick demo: python -m thermotwin.train --synthetic --quick "
                  f"--out {run}")
         st.stop()
     default = found.index("tnn") if "tnn" in found else 0
@@ -67,19 +76,28 @@ with st.sidebar:
 
     source = st.radio("Session", ["ThermoBench scenario", "Recorded session"])
     if source == "Recorded session":
-        path = st.text_input("Data file", "data/measures_v2.csv")
+        path = st.text_input("Data file", "data/measures_v2.parquet")
         if not Path(path).exists():
             st.warning("Data file not found")
             st.stop()
         df_all = load_data(path)
-        split_file = run / "split.json"
-        dev_ids = json.loads(split_file.read_text())["development"] if split_file.exists() else []
         ids = sorted(df_all[GROUP].unique())
-        pid = st.selectbox("Session (development sessions first)", dev_ids + [i for i in ids if i not in dev_ids])
+        pid = st.selectbox("Session (held-out sessions first)", HOLDOUT_PROFILES + [i for i in ids if i not in HOLDOUT_PROFILES])
         df = df_all[df_all[GROUP] == pid].reset_index(drop=True)
     else:
         names = [s.name for s in scenarios.catalog()]
-        df = scenario_frame(st.selectbox("Scenario", names, index=names.index("us06_desert"))).copy()
+        scen = st.selectbox("Scenario", names, index=names.index("us06_desert"))
+        if TB.exists():
+            tb = thermobench(str(TB))
+            sim = st.selectbox("Ground truth from simulator", list(SIM_LABELS), format_func=SIM_LABELS.get, index=1)
+            df = tb[(tb.scenario == scen) & (tb.simulator == sim) & (tb.tier == "main")].reset_index(drop=True)
+            # the model never sees the truth: start from the coolant temperature like on ThermoBench
+            truth = df[TARGETS].copy()
+            df = df.drop(columns=TARGETS)
+        else:
+            st.caption("Generate data/thermobench (notebook 03) to see the simulated ground truth.")
+            df = scenario_frame(scen).copy()
+            truth = None
 
     st.subheader("What if")
     d_amb = st.slider("Ambient change (°C)", -20, 20, 0)
@@ -89,7 +107,9 @@ with st.sidebar:
     st.subheader("Limits (°C)")
     limits = {t: st.number_input(LABELS[t], value=float(DEFAULT_LIMITS[t]), step=5.0) for t in TARGETS}
 
-has_truth = all(t in df for t in TARGETS) and d_amb == 0 and d_cool == 0 and load == 1.0
+if source == "Recorded session":
+    truth = df[TARGETS].copy()
+has_truth = truth is not None and d_amb == 0 and d_cool == 0 and load == 1.0
 x = df.copy()
 x["ambient"] += d_amb
 x["coolant"] += d_cool
@@ -142,7 +162,7 @@ charts = []
 for t in TARGETS:
     frame = pd.DataFrame({"minute": minutes, "estimate": pred[t], "upper": upper[t]})
     if has_truth:
-        frame["measured"] = df[t].to_numpy()
+        frame["measured"] = truth[t].to_numpy()
     frame = frame.iloc[::step]
     base = alt.Chart(frame).encode(x=alt.X("minute:Q", title="minutes"))
     band = base.mark_area(opacity=0.15, color="#2a6fdb").encode(y=alt.Y("estimate:Q", title="°C",
@@ -155,7 +175,7 @@ for t in TARGETS:
     charts.append(alt.layer(*layers, rule, now).properties(title=LABELS[t], height=220))
 st.altair_chart(alt.vconcat(alt.hconcat(charts[0], charts[1]), alt.hconcat(charts[2], charts[3])),
                 width="stretch")
-st.caption("Blue: estimate with its one-sided 95% upper bound. Grey dashed: measured (recorded sessions). "
+st.caption("Blue: estimate with its one-sided 95% upper bound. Grey dashed: truth (measured, or simulated on ThermoBench). "
            "Red dashed: limit. Vertical line: selected time.")
 
 # ---------------------------------------------------------------- alarms and accuracy
@@ -167,8 +187,8 @@ with c1:
 with c2:
     if has_truth:
         st.subheader("Accuracy on this session")
-        e = pred[TARGETS].to_numpy() - df[TARGETS].to_numpy()
+        e = pred[TARGETS].to_numpy() - truth[TARGETS].to_numpy()
         st.dataframe(pd.DataFrame({"MAE (K)": np.abs(e).mean(0), "max |error| (K)": np.abs(e).max(0)},
                                   index=[LABELS[t] for t in TARGETS]).round(2))
     else:
-        st.caption("No measured temperatures for this session (scenario or what-if).")
+        st.caption("No ground truth for this view (what-if changes, or ThermoBench not generated).")

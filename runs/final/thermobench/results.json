@@ -1,0 +1,132 @@
+{
+  "overall": {
+    "tnn": {
+      "mse_K2": 13.0584,
+      "mae_K": 2.7048,
+      "max_abs_K": 20.2001,
+      "sessions": 51.0,
+      "mse_pm": 20.5915,
+      "mse_stator_yoke": 8.6702,
+      "mse_stator_tooth": 9.0662,
+      "mse_stator_winding": 13.9058,
+      "under_5K_pct": 9.8011
+    },
+    "gru": {
+      "mse_K2": 31.7596,
+      "mae_K": 4.2615,
+      "max_abs_K": 29.8687,
+      "sessions": 51.0,
+      "mse_pm": 71.3556,
+      "mse_stator_yoke": 12.8766,
+      "mse_stator_tooth": 15.389,
+      "mse_stator_winding": 27.4172,
+      "under_5K_pct": 26.2303
+    },
+    "linear_ewma": {
+      "mse_K2": 34.6209,
+      "mae_K": 4.2493,
+      "max_abs_K": 27.5308,
+      "sessions": 51.0,
+      "mse_pm": 99.0034,
+      "mse_stator_yoke": 9.3659,
+      "mse_stator_tooth": 12.5344,
+      "mse_stator_winding": 17.5799,
+      "under_5K_pct": 17.6616
+    },
+    "lgbm": {
+      "mse_K2": 35.1609,
+      "mae_K": 4.3553,
+      "max_abs_K": 33.069,
+      "sessions": 51.0,
+      "mse_pm": 87.3461,
+      "mse_stator_yoke": 12.9034,
+      "mse_stator_tooth": 15.9433,
+      "mse_stator_winding": 24.4507,
+      "under_5K_pct": 23.8991
+    },
+    "mlp": {
+      "mse_K2": 38.8188,
+      "mae_K": 4.726,
+      "max_abs_K": 28.9906,
+      "sessions": 51.0,
+      "mse_pm": 108.4821,
+      "mse_stator_yoke": 12.1383,
+      "mse_stator_tooth": 15.1501,
+      "mse_stator_winding": 19.5047,
+      "under_5K_pct": 24.2956
+    },
+    "coolant_floor": {
+      "mse_K2": 207.006,
+      "mae_K": 11.9983,
+      "max_abs_K": 38.0717,
+      "sessions": 51.0,
+      "mse_pm": 215.9215,
+      "mse_stator_yoke": 55.0344,
+      "mse_stator_tooth": 169.9559,
+      "mse_stator_winding": 387.1122,
+      "under_5K_pct": 1.3665
+    },
+    "linear_raw": {
+      "mse_K2": 490.5905,
+      "mae_K": 15.6912,
+      "max_abs_K": 88.8979,
+      "sessions": 51.0,
+      "mse_pm": 1239.977,
+      "mse_stator_yoke": 104.6779,
+      "mse_stator_tooth": 252.2864,
+      "mse_stator_winding": 365.4206,
+      "under_5K_pct": 22.4291
+    }
+  },
+  "by_simulator": {
+    "A: grey-box 4-node network": {
+      "coolant_floor": 234.4008,
+      "gru": 24.5035,
+      "lgbm": 28.6461,
+      "linear_ewma": 29.4523,
+      "linear_raw": 506.1567,
+      "mlp": 31.9078,
+      "tnn": 8.4583
+    },
+    "B: physics 8-node network": {
+      "coolant_floor": 193.3842,
+      "gru": 35.1227,
+      "lgbm": 38.1284,
+      "linear_ewma": 36.9129,
+      "linear_raw": 482.5434,
+      "mlp": 41.9622,
+      "tnn": 15.2157
+    },
+    "C: finite-volume 26-cell model": {
+      "coolant_floor": 193.2331,
+      "gru": 35.6525,
+      "lgbm": 38.708,
+      "linear_ewma": 37.4975,
+      "linear_raw": 483.0713,
+      "mlp": 42.5864,
+      "tnn": 15.5013
+    }
+  },
+  "by_condition": {
+    "climate_extrapolation": {
+      "coolant_floor": 176.8036,
+      "gru": 50.4106,
+      "lgbm": 53.7914,
+      "linear_ewma": 59.543,
+      "linear_raw": 886.5266,
+      "mlp": 58.8143,
+      "tnn": 19.5351
+    },
+    "in_range": {
+      "coolant_floor": 239.1465,
+      "gru": 11.9118,
+      "lgbm": 15.3348,
+      "linear_ewma": 8.0995,
+      "linear_raw": 69.2473,
+      "mlp": 17.5402,
+      "tnn": 6.1661
+    }
+  },
+  "best": "tnn",
+  "friedman_p": 1.6156166338578257e-41
+}

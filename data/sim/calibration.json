@@ -1,0 +1,180 @@
+{
+  "motor": {
+    "pole_pairs": 4,
+    "psi_pm": 0.11228830279247629,
+    "l_d": 0.0005168733101268208,
+    "l_q": 0.0007430708224700496,
+    "r_s": 0.04371324237809869,
+    "psi_torque": 0.1201563686124424,
+    "dl_torque": 0.0001837609828963774,
+    "u_max": 132.24730416995706,
+    "i_max": 344.389277090552,
+    "torque_min": -241.77464294433594,
+    "torque_max": 260.7974059143065
+  },
+  "motor_fit_r2": {
+    "r2_u_d": 0.9947,
+    "r2_u_q": 0.9924,
+    "r2_torque": 0.9988
+  },
+  "holdout_profiles": [
+    58,
+    60,
+    62,
+    65,
+    72,
+    74
+  ],
+  "sims": {
+    "greybox4": {
+      "simulator": "greybox4",
+      "factors": {
+        "cap_pm": 5.05751,
+        "cap_yoke": 0.50914,
+        "cap_tooth": 0.35386,
+        "cap_wind": 1.12506,
+        "g_yoke_cool": 0.22366,
+        "g_tooth_yoke": 0.3012,
+        "g_wind_tooth": 0.85168,
+        "g_wind_yoke": 0.02,
+        "g_pm_tooth": 0.93091,
+        "g_pm_tooth_speed": 14.17706,
+        "g_pm_cool": 0.52759,
+        "g_amb": 5.29469,
+        "copper": 1.60289,
+        "iron@yoke": 0.02,
+        "iron@tooth": 7.11998,
+        "magnet": 50.0,
+        "mech": 0.02
+      },
+      "train_rmse_before_K": 24.090818129838837,
+      "train_rmse_after_K": 4.423091357443813,
+      "evaluations": 581,
+      "seconds": 58.4,
+      "sessions": 63,
+      "holdout": {
+        "pm": {
+          "rmse_K": 6.658,
+          "mae_K": 5.424,
+          "max_abs_K": 19.428
+        },
+        "stator_yoke": {
+          "rmse_K": 1.844,
+          "mae_K": 1.468,
+          "max_abs_K": 8.998
+        },
+        "stator_tooth": {
+          "rmse_K": 3.238,
+          "mae_K": 2.489,
+          "max_abs_K": 11.824
+        },
+        "stator_winding": {
+          "rmse_K": 5.065,
+          "mae_K": 3.879,
+          "max_abs_K": 19.653
+        },
+        "mean": {
+          "rmse_K": 4.201,
+          "mae_K": 3.315,
+          "max_abs_K": 14.976
+        }
+      }
+    },
+    "lptn8": {
+      "simulator": "lptn8",
+      "factors": {
+        "copper": 1.08036,
+        "iron": 1.37889,
+        "magnet": 50.0,
+        "mech": 0.02,
+        "jacket": 0.20342,
+        "gap": 3.36527,
+        "end": 0.02,
+        "end_rotor": 26.75363,
+        "liner": 0.88375,
+        "cap": 0.59751,
+        "cap_rotor": 2.57379
+      },
+      "train_rmse_before_K": 16.381014389048605,
+      "train_rmse_after_K": 5.5283665592676074,
+      "evaluations": 237,
+      "seconds": 40.0,
+      "sessions": 63,
+      "holdout": {
+        "pm": {
+          "rmse_K": 7.107,
+          "mae_K": 5.674,
+          "max_abs_K": 20.225
+        },
+        "stator_yoke": {
+          "rmse_K": 3.659,
+          "mae_K": 3.049,
+          "max_abs_K": 9.606
+        },
+        "stator_tooth": {
+          "rmse_K": 3.825,
+          "mae_K": 3.212,
+          "max_abs_K": 11.583
+        },
+        "stator_winding": {
+          "rmse_K": 5.52,
+          "mae_K": 4.16,
+          "max_abs_K": 24.934
+        },
+        "mean": {
+          "rmse_K": 5.028,
+          "mae_K": 4.024,
+          "max_abs_K": 16.587
+        }
+      }
+    },
+    "fv26": {
+      "simulator": "fv26",
+      "factors": {
+        "copper": 1.1816,
+        "iron": 1.44247,
+        "magnet": 50.0,
+        "mech": 0.02,
+        "jacket": 0.20619,
+        "gap": 3.37015,
+        "end": 0.02,
+        "end_rotor": 28.74475,
+        "liner": 0.9301,
+        "cap": 0.64869,
+        "cap_rotor": 5.26055
+      },
+      "train_rmse_before_K": 16.872616754702797,
+      "train_rmse_after_K": 5.612845611822125,
+      "evaluations": 281,
+      "seconds": 169.4,
+      "sessions": 63,
+      "holdout": {
+        "pm": {
+          "rmse_K": 7.152,
+          "mae_K": 5.681,
+          "max_abs_K": 18.768
+        },
+        "stator_yoke": {
+          "rmse_K": 4.013,
+          "mae_K": 3.346,
+          "max_abs_K": 10.348
+        },
+        "stator_tooth": {
+          "rmse_K": 3.782,
+          "mae_K": 3.164,
+          "max_abs_K": 12.107
+        },
+        "stator_winding": {
+          "rmse_K": 5.537,
+          "mae_K": 4.164,
+          "max_abs_K": 25.189
+        },
+        "mean": {
+          "rmse_K": 5.121,
+          "mae_K": 4.089,
+          "max_abs_K": 16.603
+        }
+      }
+    }
+  }
+}

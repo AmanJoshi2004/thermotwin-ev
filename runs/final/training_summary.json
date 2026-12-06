@@ -1,0 +1,66 @@
+{
+  "folds": 5,
+  "fit_stride": 4,
+  "seq_epochs": 100,
+  "spans": [
+    240,
+    600,
+    1200,
+    3600,
+    7200
+  ],
+  "base": [
+    "coolant",
+    "u_d",
+    "u_q",
+    "motor_speed",
+    "i_d",
+    "i_q",
+    "i_s",
+    "u_s",
+    "s_app",
+    "p_el",
+    "i_s_sq",
+    "i_s_speed",
+    "s_speed"
+  ],
+  "ewstd_cols": [
+    "i_s",
+    "motor_speed",
+    "u_s"
+  ],
+  "n_features": 93,
+  "ridge_alpha": 100.0,
+  "lgbm": {
+    "num_leaves": 63,
+    "learning_rate": 0.05,
+    "min_child_samples": 100,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 10.0
+  },
+  "mlp": {
+    "hidden": [
+      128,
+      64
+    ],
+    "alpha": 0.1
+  },
+  "cv_mse": {
+    "tnn": 3.925,
+    "gru": 4.631,
+    "linear_ewma": 4.997,
+    "mlp": 5.886,
+    "lgbm": 8.908,
+    "linear_raw": 144.109,
+    "coolant_floor": 407.102
+  },
+  "holdout_mse": {
+    "tnn": 3.338,
+    "mlp": 3.527,
+    "gru": 3.852,
+    "lgbm": 5.551,
+    "linear_ewma": 8.492,
+    "linear_raw": 148.85,
+    "coolant_floor": 300.889
+  }
+}

@@ -1,8 +1,16 @@
 # data and results (large; each person downloads or regenerates them)
+# exceptions: our own simulated test set, its inputs, and the final results/models (small)
 data/*
 !data/README.md
+!data/cycles/
+!data/sim/
+!data/thermobench/
 runs/*
 !runs/.gitkeep
+!runs/final/
+
+# course handouts
+CS 441 - Final Project Specification*.pdf
 
 # Python
 __pycache__/

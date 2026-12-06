@@ -1,0 +1,1099 @@
+{
+  "sessions": {
+    "1": {
+      "simulator": "greybox4",
+      "scenario": "udds_winter",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "2": {
+      "simulator": "greybox4",
+      "scenario": "udds_mild",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "3": {
+      "simulator": "greybox4",
+      "scenario": "udds_desert",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "4": {
+      "simulator": "greybox4",
+      "scenario": "udds_weak_pump",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "5": {
+      "simulator": "greybox4",
+      "scenario": "hwfet_winter",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "6": {
+      "simulator": "greybox4",
+      "scenario": "hwfet_mild",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "7": {
+      "simulator": "greybox4",
+      "scenario": "hwfet_desert",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "8": {
+      "simulator": "greybox4",
+      "scenario": "hwfet_weak_pump",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "9": {
+      "simulator": "greybox4",
+      "scenario": "us06_winter",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "10": {
+      "simulator": "greybox4",
+      "scenario": "us06_mild",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "11": {
+      "simulator": "greybox4",
+      "scenario": "us06_desert",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "12": {
+      "simulator": "greybox4",
+      "scenario": "us06_weak_pump",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "13": {
+      "simulator": "greybox4",
+      "scenario": "hill_climb_6pct",
+      "tier": "main",
+      "tags": [
+        "hill"
+      ],
+      "real_cycle": true,
+      "hours": 0.5,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "14": {
+      "simulator": "greybox4",
+      "scenario": "us06_then_cooldown",
+      "tier": "main",
+      "tags": [
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 1.667,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "15": {
+      "simulator": "greybox4",
+      "scenario": "towing_hwfet_desert",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "towing"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "16": {
+      "simulator": "greybox4",
+      "scenario": "steep_hill_8pct_then_idle",
+      "tier": "main",
+      "tags": [
+        "hill",
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 0.75,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "17": {
+      "simulator": "greybox4",
+      "scenario": "us06_track_hot",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "track",
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 1.584,
+      "ambient_c": 40.0,
+      "coolant_c": 80.0,
+      "condition": "climate_extrapolation"
+    },
+    "18": {
+      "simulator": "greybox4",
+      "scenario": "udds_mild",
+      "tier": "unit1",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "19": {
+      "simulator": "greybox4",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit1",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "20": {
+      "simulator": "greybox4",
+      "scenario": "us06_desert",
+      "tier": "unit1",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "21": {
+      "simulator": "greybox4",
+      "scenario": "udds_mild",
+      "tier": "unit2",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "22": {
+      "simulator": "greybox4",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit2",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "23": {
+      "simulator": "greybox4",
+      "scenario": "us06_desert",
+      "tier": "unit2",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "24": {
+      "simulator": "greybox4",
+      "scenario": "udds_mild",
+      "tier": "unit3",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "25": {
+      "simulator": "greybox4",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit3",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "26": {
+      "simulator": "greybox4",
+      "scenario": "us06_desert",
+      "tier": "unit3",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "27": {
+      "simulator": "lptn8",
+      "scenario": "udds_winter",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "28": {
+      "simulator": "lptn8",
+      "scenario": "udds_mild",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "29": {
+      "simulator": "lptn8",
+      "scenario": "udds_desert",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "30": {
+      "simulator": "lptn8",
+      "scenario": "udds_weak_pump",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "31": {
+      "simulator": "lptn8",
+      "scenario": "hwfet_winter",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "32": {
+      "simulator": "lptn8",
+      "scenario": "hwfet_mild",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "33": {
+      "simulator": "lptn8",
+      "scenario": "hwfet_desert",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "34": {
+      "simulator": "lptn8",
+      "scenario": "hwfet_weak_pump",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "35": {
+      "simulator": "lptn8",
+      "scenario": "us06_winter",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "36": {
+      "simulator": "lptn8",
+      "scenario": "us06_mild",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "37": {
+      "simulator": "lptn8",
+      "scenario": "us06_desert",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "38": {
+      "simulator": "lptn8",
+      "scenario": "us06_weak_pump",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "39": {
+      "simulator": "lptn8",
+      "scenario": "hill_climb_6pct",
+      "tier": "main",
+      "tags": [
+        "hill"
+      ],
+      "real_cycle": true,
+      "hours": 0.5,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "40": {
+      "simulator": "lptn8",
+      "scenario": "us06_then_cooldown",
+      "tier": "main",
+      "tags": [
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 1.667,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "41": {
+      "simulator": "lptn8",
+      "scenario": "towing_hwfet_desert",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "towing"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "42": {
+      "simulator": "lptn8",
+      "scenario": "steep_hill_8pct_then_idle",
+      "tier": "main",
+      "tags": [
+        "hill",
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 0.75,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "43": {
+      "simulator": "lptn8",
+      "scenario": "us06_track_hot",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "track",
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 1.584,
+      "ambient_c": 40.0,
+      "coolant_c": 80.0,
+      "condition": "climate_extrapolation"
+    },
+    "44": {
+      "simulator": "lptn8",
+      "scenario": "udds_mild",
+      "tier": "unit1",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "45": {
+      "simulator": "lptn8",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit1",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "46": {
+      "simulator": "lptn8",
+      "scenario": "us06_desert",
+      "tier": "unit1",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "47": {
+      "simulator": "lptn8",
+      "scenario": "udds_mild",
+      "tier": "unit2",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "48": {
+      "simulator": "lptn8",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit2",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "49": {
+      "simulator": "lptn8",
+      "scenario": "us06_desert",
+      "tier": "unit2",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "50": {
+      "simulator": "lptn8",
+      "scenario": "udds_mild",
+      "tier": "unit3",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "51": {
+      "simulator": "lptn8",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit3",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "52": {
+      "simulator": "lptn8",
+      "scenario": "us06_desert",
+      "tier": "unit3",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "53": {
+      "simulator": "fv26",
+      "scenario": "udds_winter",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "54": {
+      "simulator": "fv26",
+      "scenario": "udds_mild",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "55": {
+      "simulator": "fv26",
+      "scenario": "udds_desert",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "56": {
+      "simulator": "fv26",
+      "scenario": "udds_weak_pump",
+      "tier": "main",
+      "tags": [
+        "udds",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "57": {
+      "simulator": "fv26",
+      "scenario": "hwfet_winter",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "58": {
+      "simulator": "fv26",
+      "scenario": "hwfet_mild",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "59": {
+      "simulator": "fv26",
+      "scenario": "hwfet_desert",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "60": {
+      "simulator": "fv26",
+      "scenario": "hwfet_weak_pump",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "61": {
+      "simulator": "fv26",
+      "scenario": "us06_winter",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "winter"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 0.0,
+      "coolant_c": 20.0,
+      "condition": "climate_extrapolation"
+    },
+    "62": {
+      "simulator": "fv26",
+      "scenario": "us06_mild",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "63": {
+      "simulator": "fv26",
+      "scenario": "us06_desert",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "64": {
+      "simulator": "fv26",
+      "scenario": "us06_weak_pump",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "65": {
+      "simulator": "fv26",
+      "scenario": "hill_climb_6pct",
+      "tier": "main",
+      "tags": [
+        "hill"
+      ],
+      "real_cycle": true,
+      "hours": 0.5,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "66": {
+      "simulator": "fv26",
+      "scenario": "us06_then_cooldown",
+      "tier": "main",
+      "tags": [
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 1.667,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "67": {
+      "simulator": "fv26",
+      "scenario": "towing_hwfet_desert",
+      "tier": "main",
+      "tags": [
+        "hwfet",
+        "towing"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "68": {
+      "simulator": "fv26",
+      "scenario": "steep_hill_8pct_then_idle",
+      "tier": "main",
+      "tags": [
+        "hill",
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 0.75,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "69": {
+      "simulator": "fv26",
+      "scenario": "us06_track_hot",
+      "tier": "main",
+      "tags": [
+        "us06",
+        "track",
+        "cooldown"
+      ],
+      "real_cycle": true,
+      "hours": 1.584,
+      "ambient_c": 40.0,
+      "coolant_c": 80.0,
+      "condition": "climate_extrapolation"
+    },
+    "70": {
+      "simulator": "fv26",
+      "scenario": "udds_mild",
+      "tier": "unit1",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "71": {
+      "simulator": "fv26",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit1",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "72": {
+      "simulator": "fv26",
+      "scenario": "us06_desert",
+      "tier": "unit1",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "73": {
+      "simulator": "fv26",
+      "scenario": "udds_mild",
+      "tier": "unit2",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "74": {
+      "simulator": "fv26",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit2",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "75": {
+      "simulator": "fv26",
+      "scenario": "us06_desert",
+      "tier": "unit2",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    },
+    "76": {
+      "simulator": "fv26",
+      "scenario": "udds_mild",
+      "tier": "unit3",
+      "tags": [
+        "udds",
+        "mild"
+      ],
+      "real_cycle": true,
+      "hours": 1.141,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "77": {
+      "simulator": "fv26",
+      "scenario": "hwfet_weak_pump",
+      "tier": "unit3",
+      "tags": [
+        "hwfet",
+        "weak_pump"
+      ],
+      "real_cycle": true,
+      "hours": 0.851,
+      "ambient_c": 25.0,
+      "coolant_c": 45.0,
+      "condition": "in_range"
+    },
+    "78": {
+      "simulator": "fv26",
+      "scenario": "us06_desert",
+      "tier": "unit3",
+      "tags": [
+        "us06",
+        "desert"
+      ],
+      "real_cycle": true,
+      "hours": 0.834,
+      "ambient_c": 40.0,
+      "coolant_c": 65.0,
+      "condition": "climate_extrapolation"
+    }
+  },
+  "warnings": [],
+  "simulators": {
+    "greybox4": "A: grey-box 4-node network",
+    "lptn8": "B: physics 8-node network",
+    "fv26": "C: finite-volume 26-cell model"
+  }
+}

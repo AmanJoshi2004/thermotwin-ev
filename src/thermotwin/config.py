@@ -40,3 +40,11 @@ DEFAULT_LIMITS: dict[str, float] = {
     "stator_tooth": 110.0,
     "stator_winding": 125.0,
 }
+
+# Measured sessions held out from all training, model selection and simulator calibration.
+# They give a final check on real data (the literature's test and validation sessions).
+HOLDOUT_PROFILES: list[int] = [58, 60, 62, 65, 72, 74]
+
+# Range of the ambient-air temperature in the training bench data. Test scenarios outside it
+# (winter 0 C, desert 40 C) are reported separately as climate extrapolation.
+TRAIN_AMBIENT_RANGE: tuple[float, float] = (8.8, 30.7)

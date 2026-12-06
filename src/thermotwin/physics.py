@@ -4,10 +4,10 @@ Used for two things:
 1. `synthetic_dataset()` makes fake data shaped like the Kaggle file, so tests and CI
    run without downloading anything.
 2. The ThermoBench scenario generator turns speed/torque demands into d/q currents and
-   voltages with `MotorModel`.
+   voltages with `MotorModel`, whose parameters are identified from the training data.
 
-All parameters are ILLUSTRATIVE. They give plausible magnitudes for a ~50 kW traction
-motor but are not the parameters of the Paderborn test motor.
+The thermal parameters here (`ThermalParams`) are ILLUSTRATIVE and only feed the synthetic
+smoke-test data. The calibrated test-data simulators live in `thermotwin.sim`.
 """
 
 from __future__ import annotations
@@ -22,34 +22,84 @@ from .config import DT_S, GROUP, TARGETS
 
 @dataclass
 class MotorModel:
+    """Steady-state d/q model of the motor: torque and speed demand -> i_d, i_q, u_d, u_q.
+
+    Defaults were identified from the Kaggle training sessions with `from_data` (least squares
+    on the voltage and torque equations, R^2 = 0.99 / 0.999), assuming 4 pole pairs (only the
+    products p*L and p*psi are identifiable). Control: maximum torque per ampere (MTPA) below
+    the voltage limit, field weakening above it, as in the measured data.
+    """
+
     pole_pairs: int = 4
-    psi_pm: float = 0.11  # Vs, permanent magnet flux linkage
-    l_d: float = 0.30e-3  # H
-    l_q: float = 0.50e-3  # H
-    r_s: float = 0.010  # Ohm at 20 C
-    u_max: float = 160.0  # V, max phase voltage amplitude (DC link / sqrt(3))
-    i_max: float = 450.0  # A
-    torque_min: float = -240.0
+    psi_pm: float = 0.112  # Vs, flux linkage seen in the voltages
+    l_d: float = 0.515e-3  # H
+    l_q: float = 0.742e-3  # H
+    r_s: float = 0.044  # Ohm, effective (includes inverter and cable drop)
+    psi_torque: float = 0.120  # Vs, flux linkage seen in the torque equation
+    dl_torque: float = 0.185e-3  # H, Lq - Ld seen in the torque equation
+    u_max: float = 132.0  # V, largest |u| in the data
+    i_max: float = 350.0  # A, largest |i| in the data (99.9th percentile 344 A)
+    torque_min: float = -250.0
     torque_max: float = 260.0
 
-    def operate(self, speed_rpm: np.ndarray, torque_nm: np.ndarray) -> pd.DataFrame:
-        """Map speed and torque demand to i_d, i_q, u_d, u_q (steady state, per sample).
+    @classmethod
+    def from_data(cls, df: pd.DataFrame, pole_pairs: int = 4) -> tuple["MotorModel", dict]:
+        """Identify the electrical parameters from measured sessions. Returns (model, fit report)."""
+        w = df["motor_speed"].to_numpy(np.float64) * 2 * np.pi / 60.0
+        i_d, i_q = df["i_d"].to_numpy(np.float64), df["i_q"].to_numpy(np.float64)
+        u_d, u_q = df["u_d"].to_numpy(np.float64), df["u_q"].to_numpy(np.float64)
+        a1 = np.c_[i_d, -w * i_q]
+        c1, *_ = np.linalg.lstsq(a1, u_d, rcond=None)
+        a2 = np.c_[i_q, w * i_d, w]
+        c2, *_ = np.linalg.lstsq(a2, u_q, rcond=None)
+        rep = {"r2_u_d": 1 - np.var(u_d - a1 @ c1) / np.var(u_d), "r2_u_q": 1 - np.var(u_q - a2 @ c2) / np.var(u_q)}
+        kw = dict(pole_pairs=pole_pairs, r_s=float((c1[0] + c2[0]) / 2), l_q=float(c1[1] / pole_pairs),
+                  l_d=float(c2[1] / pole_pairs), psi_pm=float(c2[2] / pole_pairs))
+        if "torque" in df:
+            tq = df["torque"].to_numpy(np.float64)
+            a3 = np.c_[i_q, i_d * i_q]
+            c3, *_ = np.linalg.lstsq(a3, tq, rcond=None)
+            rep["r2_torque"] = 1 - np.var(tq - a3 @ c3) / np.var(tq)
+            kw["psi_torque"] = float(c3[0] / (1.5 * pole_pairs))
+            kw["dl_torque"] = float(-c3[1] / (1.5 * pole_pairs))
+            kw["torque_max"] = float(np.percentile(tq, 99.99))
+            kw["torque_min"] = float(np.percentile(tq, 0.01))
+        u_s, i_s = np.hypot(u_d, u_q), np.hypot(i_d, i_q)
+        kw["u_max"] = float(np.percentile(u_s, 99.9))
+        kw["i_max"] = float(np.percentile(i_s, 99.9))
+        rep = {k: round(float(v), 4) for k, v in rep.items()}
+        return cls(**kw), rep
 
-        Below base speed: i_d = 0 control. Above it: field weakening keeps |u| <= u_max.
-        """
+    def _i_d_mtpa(self, i_q: np.ndarray) -> np.ndarray:
+        dl = max(self.dl_torque, 1e-9)
+        a = self.psi_torque / (4.0 * dl)
+        return a - np.sqrt(a**2 + i_q**2 / 2.0)
+
+    def operate(self, speed_rpm: np.ndarray, torque_nm: np.ndarray) -> pd.DataFrame:
+        """Map speed and torque demand to i_d, i_q, u_d, u_q (steady state, per sample)."""
         n = np.asarray(speed_rpm, dtype=np.float64)
         t = np.clip(np.asarray(torque_nm, dtype=np.float64), self.torque_min, self.torque_max)
         w = n * 2.0 * np.pi / 60.0 * self.pole_pairs  # electrical rad/s
         aw = np.abs(w) + 1e-9
-        i_d_fw = -(aw * self.psi_pm - self.u_max) / (aw * self.l_d)
-        i_d = np.clip(np.minimum(0.0, i_d_fw), -0.8 * self.i_max, 0.0)
-        flux = self.psi_pm + (self.l_d - self.l_q) * i_d
-        i_q = t / (1.5 * self.pole_pairs * flux)
-        i_q_lim = np.sqrt(np.maximum(self.i_max**2 - i_d**2, 0.0))
-        i_q = np.clip(i_q, -i_q_lim, i_q_lim)
+        k = 1.5 * self.pole_pairs
+        i_d = np.zeros_like(t)
+        i_q = t / (k * self.psi_torque)
+        for _ in range(6):  # fixed point: MTPA, then the voltage limit, then the torque equation
+            i_d_fw = (np.sqrt(np.maximum((self.u_max / aw) ** 2 - (self.l_q * i_q) ** 2, 0.0)) - self.psi_pm) / self.l_d
+            i_d = np.clip(np.minimum(self._i_d_mtpa(i_q), i_d_fw), -0.85 * self.i_max, 0.0)
+            i_q = t / (k * (self.psi_torque - self.dl_torque * i_d))
+            i_q_lim = np.sqrt(np.maximum(self.i_max**2 - i_d**2, 0.0))
+            i_q = np.clip(i_q, -i_q_lim, i_q_lim)
         u_d = self.r_s * i_d - w * self.l_q * i_q
         u_q = self.r_s * i_q + w * (self.l_d * i_d + self.psi_pm)
+        # the inverter cannot exceed its voltage: scale down if the operating point is infeasible
+        u_s = np.hypot(u_d, u_q)
+        f = np.minimum(1.0, self.u_max / np.maximum(u_s, 1e-9))
+        u_d, u_q = u_d * f, u_q * f
         return pd.DataFrame({"u_d": u_d, "u_q": u_q, "i_d": i_d, "i_q": i_q, "motor_speed": n})
+
+    def torque(self, i_d: np.ndarray, i_q: np.ndarray) -> np.ndarray:
+        return 1.5 * self.pole_pairs * (self.psi_torque - self.dl_torque * np.asarray(i_d)) * np.asarray(i_q)
 
 
 @dataclass

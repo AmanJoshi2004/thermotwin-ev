@@ -1,7 +1,7 @@
 """ThermoTwin inference API.
 
 Run:
-    THERMOTWIN_RUN=runs/main THERMOTWIN_MODEL=tnn uvicorn api.main:app --port 8000
+    THERMOTWIN_RUN=runs/final THERMOTWIN_MODEL=tnn uvicorn api.main:app --port 8000
 
 Endpoints
     GET  /health                    model name, size, limits
@@ -26,7 +26,7 @@ from thermotwin.config import DEFAULT_LIMITS, GROUP, INPUTS, TARGETS
 from thermotwin.headroom import HeadroomEngine
 from thermotwin.models import BaseModel
 
-RUN = Path(os.environ.get("THERMOTWIN_RUN", "runs/latest"))
+RUN = Path(os.environ.get("THERMOTWIN_RUN", "runs/final"))
 MODEL_NAME = os.environ.get("THERMOTWIN_MODEL", "tnn")
 HEADROOM_EVERY = int(os.environ.get("THERMOTWIN_HEADROOM_EVERY", "10"))
 

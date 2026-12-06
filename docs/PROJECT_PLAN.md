@@ -12,8 +12,11 @@ be measured in a production car; overheating magnets demagnetise permanently.
 > learning. The test data can be derived from online sources, but it must be designed by you
 > to reflect an evaluation of a ML application/model that you design.
 
-So: train on Kaggle, test on ThermoBench (self-generated scenarios, property tests, injected
-faults, alarm events). Ask the TA to confirm B2/B3.
+So: train on Kaggle; test on ThermoBench, **simulated** data we generate ourselves. Public EPA
+drive cycles go through a vehicle model and a motor model identified from the training data,
+then through three independently structured thermal simulators calibrated on the training
+sessions (fidelity checked on 6 held-out real sessions). Tiers: B1 driving scenarios × 3
+simulators, B2 injected sensor faults, B3 alarm events, B4 unit-to-unit variation.
 
 ## Hypotheses to test (insights)
 
@@ -21,10 +24,10 @@ faults, alarm events). Ask the TA to confirm B2/B3.
 2. The rotor is the hardest target, the stator yoke the easiest.
 3. Each part reacts on its own time scale (importance by EWMA span).
 4. Coolant sets the baseline, current sets the rise.
-5. Random row splits hide most of the error (`experiments leakage`).
-6. About 70 h of bench data is enough for simple models (`experiments learning-curve`).
-7. Errors cluster in fast transients and cold starts (`experiments error-anatomy`).
-8. One stator sensor may help more than a bigger model (`experiments sensor-value`).
+5. Random row splits hide most of the error (notebook 02, section 1).
+6. How many hours of bench data are enough (notebook 02, learning curve).
+7. Which scenarios are hardest: transients, climates outside the training range (notebook 04).
+8. Model rankings hold on all three simulators, so they do not depend on one modelling choice (notebook 04).
 
 ## Success criteria (proposed)
 
@@ -40,8 +43,8 @@ faults, alarm events). Ask the TA to confirm B2/B3.
 
 - Week 1: data, EDA, splits, rungs 0-2, email the TA.
 - Week 2: LightGBM, GRU, TNN, learning curves, drive-cycle generator. **Freeze models.**
-- Week 3: ThermoBench, conformal bounds, API, dashboard.
-- Week 4: final test run, error analysis, report, demo video.
+- Week 3: ThermoBench simulators (identify, calibrate, validate), conformal bounds, API, dashboard.
+- Week 4: final test run (notebook 04), error analysis, report, demo video. Due Dec 13.
 
 ## Key references
 

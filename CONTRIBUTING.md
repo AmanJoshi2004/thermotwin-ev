@@ -24,8 +24,9 @@ Both: email course staff in week 1 to confirm the test-data plan.
 
 ## Checklist before the final report
 
-- [ ] All numbers come from `--data` runs, not `--synthetic`
-- [ ] Real EPA cycles used (ThermoBench report has no "approximate" warning)
-- [ ] Development sessions and calibration sessions listed in the report
-- [ ] Limits and vehicle/motor parameters stated as assumptions
+- [ ] Test numbers come from ThermoBench (notebook 04), never from Kaggle sessions
+- [ ] Real EPA cycles used (notebook 03 prints "warnings: none")
+- [ ] Held-out sessions (58, 60, 62, 65, 72, 74) listed; the 5 CV folds come from the other 63
+- [ ] Simulator fidelity table (notebook 03) and per-simulator results (notebook 04) in the report
+- [ ] Limits, geometry/material and vehicle parameters stated as assumptions
 - [ ] AI use acknowledged as required by the course

@@ -3,8 +3,9 @@
 Pipeline: drive cycle (vehicle speed) -> vehicle model (wheel force) -> motor speed and
 torque -> MotorModel (d/q currents and voltages) -> the 7 model inputs at 2 Hz.
 
-Vehicle and motor parameters are ILLUSTRATIVE (a compact EV sized so the 260 Nm,
-6,000 rpm motor in the Kaggle data could drive it). State them in the report.
+The motor model is identified from the training data (`MotorModel`). Vehicle parameters
+are ASSUMED (a compact EV sized so the 260 Nm, 6,000 rpm test motor could drive it); state
+them in the report. The temperatures for these inputs come from `thermotwin.sim`.
 """
 
 from __future__ import annotations
@@ -57,6 +58,7 @@ class Scenario:
     const_speed_kmh: float | None = None  # for cycle=None
     const_minutes: float = 0.0
     idle_after_min: float = 0.0  # standstill at the end (cool-down)
+    mass_kg: float | None = None  # vehicle mass override (towing, loaded van)
     tags: list[str] = field(default_factory=list)
 
 
@@ -69,6 +71,8 @@ def build(s: Scenario, pid: int, cycles_dir: str = "data/cycles", vehicle: Vehic
           motor: MotorModel | None = None) -> tuple[pd.DataFrame, bool]:
     """Return (inputs at 2 Hz with a profile_id column, used_real_cycle)."""
     veh = vehicle or Vehicle()
+    if s.mass_kg is not None:
+        veh = Vehicle(**{**veh.__dict__, "mass_kg": s.mass_kg})
     mot = motor or MotorModel()
     real = True
     if s.cycle is not None:
@@ -120,6 +124,13 @@ def catalog() -> list[Scenario]:
                         tags=["hill"], **CLIMATES["desert"]))
     out.append(Scenario(name="us06_then_cooldown", cycle="us06", repeats=4, idle_after_min=60,
                         tags=["cooldown"], **CLIMATES["mild"]))
+    out.append(Scenario(name="towing_hwfet_desert", cycle="hwfet", repeats=4, mass_kg=2100.0,
+                        tags=["hwfet", "towing"], **CLIMATES["desert"]))
+    out.append(Scenario(name="steep_hill_8pct_then_idle", cycle=None, const_speed_kmh=50, const_minutes=25,
+                        grade=0.08, idle_after_min=20, tags=["hill", "cooldown"], **CLIMATES["mild"]))
+    # a hot track day: repeated aggressive laps with hot coolant, meant to cross the limits
+    out.append(Scenario(name="us06_track_hot", cycle="us06", repeats=8, ambient_c=40.0, coolant_c=80.0,
+                        idle_after_min=15, tags=["us06", "track", "cooldown"]))
     return out
 
 

@@ -23,4 +23,5 @@ jobs:
       - name: End-to-end smoke run
         run: |
           python -m thermotwin.train --synthetic --quick --out runs/ci
-          python -m thermotwin.bench.run --run runs/ci --skip-properties
+          python -m thermotwin.sim.testset --calibration none --units 1 --scenarios us06_mild,udds_winter --out runs/ci/tb
+          python -m thermotwin.bench.run --run runs/ci --testset runs/ci/tb/thermobench.parquet --skip-properties
