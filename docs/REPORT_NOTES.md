@@ -179,9 +179,13 @@ on ThermoBench coverage (64% vs ≥ 95%) and alarm recall (64% vs ≥ 95%) are *
 
 ## 5. Video (30), done by the group, no AI
 
-Suggested 5–6 min outline: problem and use case (1 min); ML problem, one input/output
-example (`eda_session20.png`), data and ThermoBench pipeline, baseline vs TNN (2–3 min);
-results tables + significance + simulator consistency (1–2 min); dashboard demo (≤ 1 min).
+Hard limits (slide template): **at most 5 min without a demo, at most 6 min with the demo.**
+Follow the slide template's order: problem (≤ 1 min); approach: pipeline with exact inputs and
+outputs, one input/output example (`eda_session20.png`), proposed method and baselines, data
+collection/curation with sizes and how the test set was built (2–3 min); results: metrics,
+quantitative results, analysis, conclusions (1–2 min); optional dashboard demo (≤ 1 min,
+`streamlit run app/dashboard.py`). Put names and NetIDs on the title slide. Upload publicly
+viewable (YouTube unlisted or Drive "anyone with the link") and paste the link in the report.
 
 ## 6. Checklist (avoid penalties)
 

@@ -9,7 +9,8 @@ runs/*
 !runs/.gitkeep
 !runs/final/
 
-# course handouts
+# course handouts and report/slide working files
+submission doc/
 CS 441 - Final Project Specification*.pdf
 
 # Python
