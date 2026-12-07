@@ -58,6 +58,9 @@ print(f"training sessions: {train[GROUP].nunique()} ({len(train) * DT_S / 3600:.
       f"held-out sessions: {sorted(hold[GROUP].unique())} ({len(hold) * DT_S / 3600:.1f} h)")
 
 # %% [markdown]
+# **Setup.** Same split as notebook 02. The simulators are calibrated on the 63 training sessions only; the 6 held-out sessions are used only to check how faithful they are.
+
+# %% [markdown]
 # ## 1. Identify the motor's electrical model from the training data
 #
 # A permanent magnet synchronous motor obeys (steady state, d/q frame, electrical speed ω):
@@ -79,6 +82,9 @@ pd.Series({"pole pairs (assumed)": motor.pole_pairs, "psi_pm from voltages (Vs)"
            **{f"R² {k[3:]}": v for k, v in fit.items()}}).round(4).to_frame("value")
 
 # %% [markdown]
+# **Result.** The fit is very good (R² 0.995 for u_d, 0.992 for u_q, 0.999 for torque). The check we trust most is the magnet flux: the voltage equation gives 0.112 Vs and the torque equation gives 0.120 Vs. Two different equations agree within 7%. L_q is larger than L_d (0.74 vs 0.52 mH), as expected for a motor with buried magnets.
+
+# %% [markdown]
 # **Validation:** give the identified model the *measured* speed and torque of a held-out session
 # and compare the currents and voltages it produces (MTPA control plus field weakening) with the
 # measured ones.
@@ -96,6 +102,13 @@ for ax, c in zip(axes.ravel(), ["i_d", "i_q", "u_d", "u_q"]):
 axes[0, 0].legend(); axes[1, 0].set_xlabel("minutes"); axes[1, 1].set_xlabel("minutes")
 fig.suptitle("Electrical model replayed on held-out session 60")
 plt.tight_layout(); plt.savefig(FIG / "sim_electrical_validation.png", dpi=150); plt.show()
+
+# %% [markdown]
+# **What we see.** Replaying held-out session 60, which wasn't used in the fit:
+# - i_q matches almost exactly (correlation 1.000); u_d is 0.998 and u_q 0.986.
+# - i_d is the weakest (0.966). Our field-weakening rule is simpler than the real controller, so it sometimes picks a slightly different d-axis current.
+#
+# That's good enough to generate realistic inputs.
 
 # %% [markdown]
 # ## 2. Three thermal simulators of the same motor
@@ -120,6 +133,9 @@ pd.DataFrame([{"simulator": LABELS[k], "nodes": f().n, "total heat capacity (kJ/
                "links": len(f().links) + len(f().speed_links)} for k, f in SIMULATORS.items()]).set_index("simulator")
 
 # %% [markdown]
+# **What we see.** The three simulators work at very different levels of detail (4, 8 and 26 nodes). After calibration their total heat capacity still lands in the same range (18.5 to 22.3 kJ/K), which is a nice consistency check.
+
+# %% [markdown]
 # ## 3. Calibrate on the training sessions
 #
 # Least squares on the 4 measured temperatures of all 63 training sessions at once (10 s steps,
@@ -138,8 +154,18 @@ factors = {k: v["factors"] for k, v in calib["sims"].items()}
 pd.DataFrame({LABELS[k]: {"train RMSE before (K)": v["train_rmse_before_K"], "train RMSE after (K)": v["train_rmse_after_K"],
                           "fitted factors": len(v["factors"])} for k, v in calib["sims"].items()}).T.round(2)
 
+# %% [markdown]
+# **Result.** Calibration brings the training RMSE down from 16 to 24 K to between 4.4 and 5.6 K. Simulator A fits best, partly because it has the most free parameters (17 against 11).
+
 # %%
 pd.DataFrame({LABELS[k]: v for k, v in factors.items() if k != "greybox4"}).round(3)
+
+# %% [markdown]
+# **What we see.**
+# - The stator factors look reasonable: copper ×1.08 to 1.18, iron ×1.38 to 1.44, liner about ×0.9.
+# - The rotor side doesn't: in both B and C, magnet losses hit the upper bound (×50) and end-winding cooling hits the lower bound (×0.02).
+#
+# We read this as the rotor temperature not being uniquely determined by these measurements, so the optimiser trades parameters against each other. The fitted values work, but they are effective numbers, not physical ones (more on this below).
 
 # %% [markdown]
 # **How to read the factors.** The stator factors stay plausible (copper, iron and liner losses
@@ -166,6 +192,9 @@ fid = pd.DataFrame(fid).T.round(2)
 fid.columns = [NAMES.get(c, "mean") for c in fid.columns]
 fid
 
+# %% [markdown]
+# **Result.** Open-loop RMSE against held-out real sessions: 4.2 K (A), 5.0 K (B), 5.1 K (C). Stator yoke and tooth are the easiest (1.8 to 4.0 K); the rotor magnet is the hardest, at about 7 K for all three. Keep this number in mind for notebook 04: it is roughly the resolution of our test set.
+
 # %%
 pid = 60
 s = hold[hold[GROUP] == pid]
@@ -181,6 +210,9 @@ for ax, t in zip(axes.ravel(), TARGETS):
 axes[0, 0].legend(fontsize=8); axes[1, 0].set_xlabel("minutes"); axes[1, 1].set_xlabel("minutes")
 fig.suptitle(f"Simulators vs measurement, held-out session {pid} (open loop)")
 plt.tight_layout(); plt.savefig(FIG / "sim_fidelity_session60.png", dpi=150); plt.show()
+
+# %% [markdown]
+# **What we see.** All three simulators follow the stator temperatures closely. The rotor is the problem: between minutes 25 and 70 all three overshoot the measured magnet, by up to about 15 °C at the worst point. This runs open loop for 2 hours with no correction from measurements, so some drift is expected, but it's the main weakness of the test data and we say so in the report.
 
 # %% [markdown]
 # **Reading the fidelity numbers:** stator temperatures are reproduced within about 2–5 K RMSE
@@ -211,6 +243,9 @@ pd.DataFrame([{"scenario": s.name, "cycle": s.cycle or f"constant {s.const_speed
               for s in cat]).set_index("scenario")
 
 # %% [markdown]
+# **What we see.** Three EPA cycles (UDDS city, HWFET highway, US06 aggressive) crossed with four conditions (winter, mild, desert, weak pump), plus five stress scenarios (hill climbs, towing, cooldown, hot track). That gives 17 scenarios with ambient from 0 to 40 °C and coolant from 20 to 80 °C.
+
+# %% [markdown]
 # ## 6. Generate ThermoBench
 #
 # For each simulator: every scenario (tier `main`), plus 3 simulated motors "from the same
@@ -226,6 +261,9 @@ Path("data/thermobench/thermobench.json").write_text(json.dumps(meta, indent=2))
 summary = bench.groupby(["simulator", "tier"]).agg(sessions=(GROUP, "nunique"), hours=(GROUP, lambda x: len(x) * DT_S / 3600))
 print(f"{bench[GROUP].nunique()} sessions, {len(bench) * DT_S / 3600:.1f} h in total; warnings: {meta['warnings'] or 'none'}")
 summary.round(1).unstack(0)
+
+# %% [markdown]
+# **Result.** 78 sessions and 75.4 h with no warnings. Per simulator: 17 main scenarios (16.7 h) plus 9 unit-variation sessions (3 simulated motors × 3 scenarios).
 
 # %% [markdown]
 # One scenario through the whole pipeline: the aggressive US06 cycle in desert heat.
@@ -248,6 +286,12 @@ fig.suptitle("ThermoBench scenario us06_desert: drive cycle → torque → curre
 plt.tight_layout(); plt.savefig(FIG / "sim_pipeline_us06_desert.png", dpi=150); plt.show()
 
 # %% [markdown]
+# **What we see.** One full chain, from US06 in desert heat to temperatures:
+# - The aggressive cycle pushes torque between about −220 and +260 Nm.
+# - The magnet climbs from 65 to about 92 °C over 50 minutes, and the winding peaks around 110 °C.
+# - B and C give nearly identical temperatures; A is smoother and slightly cooler on the winding peaks.
+
+# %% [markdown]
 # ## 7. How much do the three simulators agree?
 #
 # RMSE between simulators on the same scenario. If they agreed perfectly the test would hinge on
@@ -260,6 +304,13 @@ for a_, b_ in [("greybox4", "lptn8"), ("greybox4", "fv26"), ("lptn8", "fv26")]:
     A = m[m.simulator == a_].reset_index(drop=True); B = m[m.simulator == b_].reset_index(drop=True)
     rows.append({"pair": f"{a_} vs {b_}", **{NAMES[t]: float(np.sqrt(((A[t] - B[t]) ** 2).mean())) for t in TARGETS}})
 pd.DataFrame(rows).set_index("pair").round(2)
+
+# %% [markdown]
+# **Result.**
+# - B and C agree within 0.1 to 0.4 K, so in practice they are one "physics" opinion.
+# - A differs from both by 2.2 to 3.5 K.
+#
+# That is why we report every result per simulator: a model can't look good just by matching one of them.
 
 # %% [markdown]
 # ## 8. Test data versus training data: what is new?
@@ -286,6 +337,13 @@ print("share of ThermoBench samples outside the training range, per input (%):")
 print(outside.round(2).to_string())
 print("\nsessions per condition (main tier):")
 m.drop_duplicates(GROUP).groupby(["condition", "simulator"]).size().unstack()
+
+# %% [markdown]
+# **What we see.** ThermoBench's speed/torque points sit inside the training envelope; it's normal driving, mostly at moderate torque. What's new is the climate:
+# - 51.5% of ThermoBench samples have ambient outside the training range (0 and 40 °C, against 8.8 to 30.7 °C on the bench).
+# - Every other input stays almost entirely in range (i_q is out of range only 0.24% of the time).
+#
+# So we label the scenarios `in_range` (8) and `climate_extrapolation` (9) and report the two separately.
 
 # %% [markdown]
 # **Summary.** ThermoBench is 78 simulated sessions (25 h per simulator) built from public drive

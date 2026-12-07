@@ -162,7 +162,8 @@ Proposed model: **TNN** (thermal neural network). Mean squared error in K² over
 | gru | 4.63 | 3.85 | 31.8 | 11.9 | 50.4 |
 | **tnn** | **3.92** | **3.34** | **13.1** | **6.2** | **19.5** |
 
-- On ThermoBench the TNN is best on all three simulators (identical ranking on A, B and C) and
+- On ThermoBench the TNN is best on all three simulators (TNN 1st and GRU 2nd on A, B and C; only ridge and
+  LightGBM swap 3rd/4th on A) and
   significantly better than every other model (Friedman p ≈ 1e-41; paired Wilcoxon with Holm
   correction, p < 0.001 against each; it wins 45 to 51 of the 51 sessions). Mean absolute error
   2.7 K, worst error 20 K.

@@ -3,14 +3,17 @@
     streamlit run app/dashboard.py
 
 Pick a trained run, a model and a session (a simulated ThermoBench scenario with its
-ground truth, or a recorded bench session). Scrub through time, see the four temperatures with their upper bounds and
-limits, the thermal headroom at that moment, and try what-if changes.
+ground truth, or a recorded bench session). Scrub through time or press Play, see the four temperatures with their
+upper bounds and limits, a forecast of the next minutes if the load is held, the thermal headroom at that moment,
+and try what-if changes.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import sys
+import time
 from pathlib import Path
 
 import altair as alt
@@ -23,9 +26,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from thermotwin import conformal, data  # noqa: E402
 from thermotwin.bench import scenarios  # noqa: E402
-from thermotwin.config import DEFAULT_LIMITS, GROUP, HOLDOUT_PROFILES, TARGETS  # noqa: E402
+from thermotwin.config import DEFAULT_LIMITS, DT_S, GROUP, HOLDOUT_PROFILES, TARGETS  # noqa: E402
 from thermotwin.sim.simulators import LABELS as SIM_LABELS  # noqa: E402
-from thermotwin.headroom import HeadroomEngine  # noqa: E402
+from thermotwin.headroom import HeadroomEngine, _future  # noqa: E402
 from thermotwin.models import BaseModel  # noqa: E402
 
 LABELS = {"pm": "Rotor magnet", "stator_yoke": "Stator yoke", "stator_tooth": "Stator tooth",
@@ -130,53 +133,137 @@ pred = run_model(model, (str(run), model_name, d_amb, d_cool, load, len(x), floa
 upper = conformal.apply_upper(pred, q)
 minutes = np.arange(len(x)) / 120.0
 
-pos_min = st.slider("Time (minutes)", 0.0, float(minutes[-1]), float(minutes[-1]) * 0.5, 0.5)
-pos = int(min(len(x) - 1, pos_min * 120))
-
-# ---------------------------------------------------------------- headline numbers
-cols = st.columns(4)
-for c, t in zip(cols, TARGETS):
-    est, up, lim = pred[t].iloc[pos], upper[t].iloc[pos], limits[t]
-    c.metric(LABELS[t], f"{est:.1f} °C", f"{lim - up:+.1f} K to limit (upper bound)",
-             delta_color="normal" if up < lim else "inverse")
-
-# ---------------------------------------------------------------- headroom
-if model.kind == "seq":
-    eng = HeadroomEngine(model, q_upper=q, limits=limits)
-    eng.sync(x.iloc[: pos + 1])
-    ttl = eng.time_to_limit()
-    imax = eng.max_current()
-    h = st.columns(5)
-    for c, t in zip(h, TARGETS):
-        v = ttl[t]
-        c.metric(f"{LABELS[t]}: time to limit", "> 30 min" if v is None else f"{v / 60:.1f} min")
-    i_now = float(np.hypot(x["i_d"].iloc[pos], x["i_q"].iloc[pos]))
-    h[4].metric("Max current for the next 60 s", f"{imax:.0f} A" if imax is not None else "n/a", f"now {i_now:.0f} A",
-                delta_color="off")
-else:
-    st.info("Headroom needs a sequence model (tnn, lptn or gru). Pick one in the sidebar.")
-
-# ---------------------------------------------------------------- charts
+INPUT_COLS = ["ambient", "coolant", "u_d", "u_q", "i_d", "i_q", "motor_speed"]
+FORECAST_MIN = 10          # forecast horizon shown after "now" (load held constant)
+FPS = 5                    # playback frames per second
+EST, TRUE, FC = f"Model estimate ({model_name})", "True temperature", "Forecast if load is held"
+COLORS = {EST: "#ff7a00", TRUE: "#3b8bff", FC: "#ff7a00"}   # readable on light and dark themes
+DASHES = {EST: [1, 0], TRUE: [1, 0], FC: [6, 4]}
+WIDTHS = {EST: 3.2, TRUE: 2.0, FC: 2.4}
+is_seq = model.kind == "seq"
 step = max(1, len(x) // 1500)
-charts = []
-for t in TARGETS:
-    frame = pd.DataFrame({"minute": minutes, "estimate": pred[t], "upper": upper[t]})
+x_max = float(minutes[-1]) + (FORECAST_MIN if is_seq else 0)
+records = x[INPUT_COLS].to_dict("records")
+
+
+def y_range(t: str) -> list[float]:
+    vals = [pred[t].min(), upper[t].max(), limits[t]]
     if has_truth:
-        frame["measured"] = truth[t].to_numpy()
-    frame = frame.iloc[::step]
-    base = alt.Chart(frame).encode(x=alt.X("minute:Q", title="minutes"))
-    band = base.mark_area(opacity=0.15, color="#2a6fdb").encode(y=alt.Y("estimate:Q", title="°C",
-                                                                        scale=alt.Scale(zero=False)), y2="upper:Q")
-    layers = [band, base.mark_line(color="#2a6fdb").encode(y="estimate:Q")]
+        vals += [truth[t].min(), truth[t].max()]
+    return [float(min(vals)) - 3, float(max(vals)) + 3]
+
+
+Y_RANGE = {t: y_range(t) for t in TARGETS}
+
+
+def forecast(eng: HeadroomEngine | None) -> np.ndarray | None:
+    """Estimate for the next FORECAST_MIN minutes if the present load is held (no upper bound added)."""
+    if eng is None or eng.last_sample is None:
+        return None
+    state = copy.deepcopy(eng.streamer.state)
+    return model.rollout(state, _future(eng.last_sample, FORECAST_MIN * 60))
+
+
+def make_chart(t: str, pos: int, reveal: bool, fc: np.ndarray | None) -> alt.Chart:
+    j = TARGETS.index(t)
+    end = pos + 1 if reveal else len(x)
+    idx = np.arange(0, end, step)
+    if idx[-1] != end - 1:
+        idx = np.append(idx, end - 1)
+    m = minutes[idx]
+    parts = [pd.DataFrame({"minute": m, "temp": pred[t].to_numpy()[idx], "series": EST})]
     if has_truth:
-        layers.append(base.mark_line(color="#8a8a8a", strokeDash=[4, 3]).encode(y="measured:Q"))
-    rule = alt.Chart(pd.DataFrame({"lim": [limits[t]]})).mark_rule(color="#c0392b", strokeDash=[6, 4]).encode(y="lim:Q")
-    now = alt.Chart(pd.DataFrame({"m": [pos_min]})).mark_rule(color="#444").encode(x="m:Q")
-    charts.append(alt.layer(*layers, rule, now).properties(title=LABELS[t], height=220))
-st.altair_chart(alt.vconcat(alt.hconcat(charts[0], charts[1]), alt.hconcat(charts[2], charts[3])),
-                width="stretch")
-st.caption("Blue: estimate with its one-sided 95% upper bound. Grey dashed: truth (measured, or simulated on ThermoBench). "
-           "Red dashed: limit. Vertical line: selected time.")
+        parts.append(pd.DataFrame({"minute": m, "temp": truth[t].to_numpy()[idx], "series": TRUE}))
+    if fc is not None:
+        fm = minutes[pos] + np.arange(1, len(fc) + 1) * model.ds * DT_S / 60
+        parts.append(pd.DataFrame({"minute": np.r_[minutes[pos], fm], "temp": np.r_[pred[t].iloc[pos], fc[:, j]],
+                                   "series": FC}))
+    long = pd.concat(parts, ignore_index=True)
+    dom = [s for s in (EST, TRUE, FC) if s in set(long["series"])]
+    xsc = alt.Scale(domain=[0, x_max], nice=False)
+    ysc = alt.Scale(domain=Y_RANGE[t], nice=False)
+    xs = alt.X("minute:Q", title="minutes", scale=xsc)
+    ys = alt.Y("temp:Q", title="°C", scale=ysc)
+    band = alt.Chart(pd.DataFrame({"minute": m, "lo": pred[t].to_numpy()[idx], "hi": upper[t].to_numpy()[idx]})
+                     ).mark_area(opacity=0.18, color=COLORS[EST]).encode(x=xs, y=alt.Y("lo:Q", scale=ysc), y2="hi:Q")
+    lines = alt.Chart(long).mark_line(clip=True).encode(
+        x=xs, y=ys, detail="series:N",
+        color=alt.Color("series:N", scale=alt.Scale(domain=dom, range=[COLORS[s] for s in dom]),
+                        legend=alt.Legend(orient="top", title=None, labelFontSize=12, symbolStrokeWidth=3)),
+        strokeDash=alt.StrokeDash("series:N", scale=alt.Scale(domain=dom, range=[DASHES[s] for s in dom]), legend=None),
+        strokeWidth=alt.StrokeWidth("series:N", scale=alt.Scale(domain=dom, range=[WIDTHS[s] for s in dom]), legend=None))
+    lim = pd.DataFrame({"lim": [limits[t]], "label": [f"limit {limits[t]:.0f} °C"], "minute": [x_max]})
+    rule = alt.Chart(lim).mark_rule(color="#e5484d", strokeDash=[6, 4], strokeWidth=1.5).encode(y="lim:Q")
+    rule_txt = alt.Chart(lim).mark_text(color="#e5484d", align="right", dy=-7, fontSize=11).encode(
+        x=alt.X("minute:Q", scale=xsc), y="lim:Q", text="label:N")
+    now = pd.DataFrame({"m": [minutes[pos]], "label": ["now"], "y": [Y_RANGE[t][1]]})
+    now_rule = alt.Chart(now).mark_rule(color="#9a9a9a", strokeWidth=1.5).encode(x=alt.X("m:Q", scale=xsc))
+    now_txt = alt.Chart(now).mark_text(color="#9a9a9a", align="left", dx=4, dy=8, fontSize=11).encode(
+        x=alt.X("m:Q", scale=xsc), y=alt.Y("y:Q", scale=ysc), text="label:N")
+    return alt.layer(band, lines, rule, rule_txt, now_rule, now_txt).properties(
+        title=alt.TitleParams(LABELS[t], fontSize=15, anchor="start"), height=260)
+
+
+def render(pos: int, eng: HeadroomEngine | None, reveal: bool):
+    with metrics_ph.container():
+        cols = st.columns(4)
+        for c, t in zip(cols, TARGETS):
+            est, up, lim = pred[t].iloc[pos], upper[t].iloc[pos], limits[t]
+            c.metric(LABELS[t], f"{est:.1f} °C", f"{lim - up:+.1f} K to limit (upper bound)",
+                     delta_color="normal" if up < lim else "inverse")
+        if eng is not None:
+            ttl, imax = eng.time_to_limit(), eng.max_current()
+            h = st.columns(5)
+            for c, t in zip(h, TARGETS):
+                v = ttl[t]
+                c.metric(f"{LABELS[t]}: time to limit", "> 30 min" if v is None else f"{v / 60:.1f} min")
+            i_now = float(np.hypot(x["i_d"].iloc[pos], x["i_q"].iloc[pos]))
+            h[4].metric("Max current for the next 60 s", f"{imax:.0f} A" if imax is not None else "n/a",
+                        f"now {i_now:.0f} A", delta_color="off")
+        else:
+            st.info("Headroom and forecast need a sequence model (tnn, lptn or gru). Pick one in the sidebar.")
+    fc = forecast(eng)
+    clock_ph.markdown(f"**t = {minutes[pos]:.1f} min** of {minutes[-1]:.1f}")
+    for ph, t in zip(chart_phs, TARGETS):
+        ph.altair_chart(make_chart(t, pos, reveal, fc), width="stretch")
+
+
+# ---------------------------------------------------------------- controls
+pc = st.columns([1, 2, 3])
+play = pc[0].toggle("▶ Play", value=False, help="Drive forward in time. The curves fill in up to 'now'; "
+                                                 "the dashed line is the forecast if the present load is held.")
+speed = pc[1].select_slider("Playback speed (minutes of driving per second)", options=[0.5, 1, 2, 5, 10], value=2)
+pos_min = st.slider("Time (minutes)", 0.0, float(minutes[-1]), float(minutes[-1]) * 0.5, 0.5, disabled=play)
+pos = int(min(len(x) - 1, pos_min * 120))
+clock_ph = pc[2].empty()
+metrics_ph = st.empty()
+chart_phs = [st.empty() for _ in TARGETS]
+st.caption("Orange: model estimate, shaded up to its one-sided 95% upper bound. Blue: true temperature (measured, or "
+           "simulated on ThermoBench). Orange dashed: forecast for the next 10 minutes if the present load is held. "
+           "Red dashed: limit. Grey line: now.")
+
+eng = HeadroomEngine(model, q_upper=q, limits=limits) if is_seq else None
+if not play:
+    if eng is not None:
+        eng.sync(x.iloc[: pos + 1])
+    render(pos, eng, reveal=False)
+else:
+    p = 0 if pos >= len(x) - 2 else pos
+    if eng is not None:
+        eng.sync(x.iloc[: p + 1])
+    adv = max(1, int(round(speed * 120 / FPS)))
+    while True:
+        t0 = time.time()
+        render(p, eng, reveal=True)
+        if p >= len(x) - 1:
+            break
+        nxt = min(len(x) - 1, p + adv)
+        if eng is not None:
+            for k in range(p + 1, nxt + 1):
+                eng.step(records[k])
+        p = nxt
+        time.sleep(max(0.0, 1 / FPS - (time.time() - t0)))
+    st.success("Playback finished. Switch Play off to scrub through time again.")
 
 # ---------------------------------------------------------------- alarms and accuracy
 over = pd.DataFrame({t: upper[t] >= limits[t] for t in TARGETS})

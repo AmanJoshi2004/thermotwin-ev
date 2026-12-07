@@ -27,7 +27,7 @@ simulators, B2 injected sensor faults, B3 alarm events, B4 unit-to-unit variatio
 5. Random row splits hide most of the error (notebook 02, section 1).
 6. How many hours of bench data are enough (notebook 02, learning curve).
 7. Which scenarios are hardest: transients, climates outside the training range (notebook 04).
-8. Model rankings hold on all three simulators, so they do not depend on one modelling choice (notebook 04).
+8. The top of the ranking (TNN, then GRU) holds on all three simulators, so it does not depend on one modelling choice (notebook 04).
 
 ## Success criteria (proposed)
 

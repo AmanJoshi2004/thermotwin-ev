@@ -61,6 +61,9 @@ print(f"development: {dev[GROUP].nunique()} sessions, {len(dev) * DT_S / 3600:.0
       f"held-out real check: {hold[GROUP].nunique()} sessions, {len(hold) * DT_S / 3600:.1f} h")
 
 # %% [markdown]
+# **What we got.** 63 sessions (164 h) for development and 6 sessions (21.2 h) held out. We don't touch the held-out sessions again until section 7.
+
+# %% [markdown]
 # ## 1. Validation design
 #
 # Consecutive rows are 0.5 s apart and nearly identical, so a random row split puts near-copies of
@@ -115,6 +118,8 @@ def cv_oof(make, spec=None, folds=folds, stride=FIT_STRIDE, seq=False, data=dev,
 def cv_mse(make, spec=None, **kw):
     return mse(dev, cv_oof(make, spec, **kw))
 
+# %% [markdown]
+# **What we got.** 5 folds of 12 to 13 sessions each. Before any selection the candidate feature matrix is 1.18 M rows × 133 columns.
 
 # %%
 spec0 = FeatureSpec(spans=[240, 1200, 3600, 7200])
@@ -131,6 +136,13 @@ for name, splitter in [("random rows (WRONG)", KFold(K, shuffle=True, random_sta
 leak = pd.DataFrame(rows).set_index("split")
 del X, oof; gc.collect()
 leak
+
+# %% [markdown]
+# **Result.** We used the same ridge model and the same features both times:
+# - Random row split: 3.76 K².
+# - Split by whole sessions: 5.15 K².
+#
+# A random split would make the model look about 27% better than it really is. For this kind of data, how you split matters about as much as which model you pick.
 
 # %% [markdown]
 # The random split reports a far lower error than the honest session split, for the *same model*.
@@ -161,6 +173,9 @@ ax[1].set_xlabel("minutes"); ax[1].set_ylabel("°C"); ax[1].legend(fontsize=8); 
 plt.tight_layout(); plt.savefig(FIG / "train_ewma_features.png", dpi=150); plt.show()
 
 # %% [markdown]
+# **What we see.** The instantaneous |i|² jumps right away, but the winding temperature doesn't. The 2- and 10-minute averages follow the shape of the target much better. The 60-minute average is still rising when the load drops at minute 70. Each span captures a different time constant, which is why we try several and let selection decide.
+
+# %% [markdown]
 # ## 3. Feature selection
 #
 # ### 3a. Filter: mutual information with each target
@@ -181,6 +196,11 @@ ax.set_xlabel("mutual information (nats), mean over targets"); ax.set_title("Top
 plt.tight_layout(); plt.savefig(FIG / "train_mutual_information.png", dpi=150); plt.show()
 print("best instantaneous (no memory) feature:", mi.loc[[c for c in BASE if c in mi.index], "mean"].idxmax(),
       "| rank of best raw feature among all:", int(mi["mean"].rank(ascending=False)[mi.loc[BASE, 'mean'].idxmax()]))
+
+# %% [markdown]
+# **Result.** 19 of the top 20 features are moving averages, mostly on the 10-minute span (1200 samples). The only raw signal in the top 20 is u_q, at rank 18.
+#
+# One thing we didn't expect: `ambient_ewma_7200` ranks 9th here, yet the backward elimination below shows ambient adds almost nothing. Mutual information scores each feature on its own, so a feature can look informative even when the other features already carry the same information. That's why we didn't select features on this ranking alone.
 
 # %% [markdown]
 # Moving averages dominate the ranking: memory matters more than the instantaneous signals. Mutual
@@ -225,6 +245,20 @@ print("selected spans (samples):", SPANS)
 hist
 
 # %% [markdown]
+# **Result.** Forward selection of time spans (ridge regression):
+#
+# | Spans | CV MSE (K²) |
+# | --- | --- |
+# | none | 125.7 |
+# | + 10 min | 16.8 |
+# | + 30 min | 7.09 |
+# | + 5 min | 5.55 |
+# | + 60 min | 4.95 |
+# | + 2 min | 4.84 |
+#
+# Each extra span helps less than the one before. We stop once a step improves by less than 2%, so the 20-minute and 2-hour spans were never added. Final spans: 2, 5, 10, 30 and 60 minutes.
+
+# %% [markdown]
 # ### 3c. Backward elimination of input groups
 # Which inputs earn their place? Remove one group at a time (with its derived features and moving
 # averages) and measure the CV error. This also tests **robustness**: the bench's ambient
@@ -256,6 +290,19 @@ abl["change_%"] = (abl["cv_mse"] / ref - 1) * 100
 abl.round(3)
 
 # %% [markdown]
+# **Result.** Removing one input group at a time (change in CV MSE):
+#
+# | Group removed | Change |
+# | --- | --- |
+# | coolant | +2875% |
+# | physics features | +371% |
+# | EW standard deviations | +61% |
+# | voltages | +30% |
+# | ambient | +3.2% |
+#
+# So ambient carries almost no extra information on this data. That fits notebook 01: on the bench it barely varies.
+
+# %% [markdown]
 # Decision rule: drop a group if removing it costs less than 5% CV error (simpler and more
 # robust), keep it otherwise. Coolant is the heat sink and is always kept.
 
@@ -267,6 +314,9 @@ print("dropped:", DROP or "nothing", "| EW std dropped:", bool(DROP_EWSTD))
 # keep only the selected columns from here on (saves memory for the slower models)
 F_all = F_all[SPEC.names()].copy(); F_hold = F_hold[SPEC.names()].copy(); gc.collect()
 print(f"final feature set: {len(SPEC.names())} features, spans {SPEC.spans}, base {SPEC.base}")
+
+# %% [markdown]
+# **Result.** Only ambient falls under the 5% rule, so we drop it, which leaves 93 features. We hesitated here because the test set includes winter and desert climates where ambient could matter. But the decision has to come from training data only, so we followed the rule we set before looking at test results.
 
 # %% [markdown]
 # ## 4. Hyperparameter tuning (grouped CV)
@@ -281,6 +331,9 @@ fig, ax = plt.subplots(figsize=(7, 3.3))
 ax.semilogx(curve.index, curve.values, "o-", color=BLUE); ax.axvline(ALPHA, color=ORANGE, ls="--")
 ax.set_xlabel("ridge alpha"); ax.set_ylabel("CV MSE (K²)"); ax.set_title(f"Ridge: best alpha = {ALPHA:.3g}")
 plt.tight_layout(); plt.savefig(FIG / "train_ridge_alpha.png", dpi=150); plt.show()
+
+# %% [markdown]
+# **What we see.** The curve is flat from 0.1 up to about 1000. After that the error grows quickly, reaching 82 K² at 1e6. Alpha = 100 is the minimum, but anything below about 1000 would have performed almost the same.
 
 # %% [markdown]
 # ### LightGBM: randomised search
@@ -308,6 +361,9 @@ print("best LightGBM configuration:", LGB_CFG)
 lgb_search.round(3)
 
 # %% [markdown]
+# **Result.** The best of the 10 configurations reaches 7.37 K² and the worst 8.80 K², so tuning gained about 16%. The top three all use 63 leaves with at least 100 samples per leaf, so fairly regularised trees generalise best across sessions. To save time this search ran on 3 of the 5 folds.
+
+# %% [markdown]
 # ### MLP (feed-forward neural network on the same features)
 
 # %%
@@ -324,6 +380,13 @@ mlp_search = pd.DataFrame(res).sort_values("cv_mse")
 MLP_CFG = mlp_space[int(mlp_search.index[0])]
 print("best MLP configuration:", MLP_CFG)
 mlp_search.round(3)
+
+# %% [markdown]
+# **Result.** Regularisation matters more than size here:
+# - The (128, 64) network improves from 6.76 to 4.89 K² when alpha goes from 0.001 to 0.1.
+# - The bigger (256, 128) network does worse (6.11 K²).
+#
+# Both point to overfitting to the training sessions, not to a lack of capacity.
 
 # %% [markdown]
 # ### Sequence models: GRU and thermal neural network (TNN)
@@ -350,6 +413,12 @@ for ax, (name, h) in zip(axes, curves.items()):
 plt.tight_layout(); plt.savefig(FIG / "train_seq_curves.png", dpi=150); plt.show()
 
 # %% [markdown]
+# **What we see.** Both models train without problems:
+# - The GRU ends with a visible gap between training (about 1.8 K²) and validation (about 2.8 K²), so it fits the training sessions better than it generalises.
+# - The TNN's validation curve stays at or below its training curve for most of the run.
+# - Both have a spike around epochs 65 to 70 and recover from it. Early stopping keeps the best epoch, so the spike doesn't end up in the final model.
+
+# %% [markdown]
 # ## 5. Model comparison: out-of-fold predictions for every development session
 #
 # Each model is trained K times; every session is predicted by the model that did not see it.
@@ -372,6 +441,13 @@ for name, (make, spec, seq) in LADDER.items():
     timing[name] = time.time() - t0
     print(f"{name:14s} CV MSE {mse(dev, oof[name]):7.2f} K²   ({timing[name]:.0f} s)")
 
+# %% [markdown]
+# **Result.** Cross-validation MSE:
+# - TNN 3.92, GRU 4.63, linear_ewma 5.00, MLP 5.89 and LightGBM 8.91 K².
+# - The two baselines are far behind: linear_raw 144.1 and coolant_floor 407.1 K².
+#
+# The TNN is also the slowest to train (about 20 minutes over the 5 folds), which is still cheap.
+
 # %%
 cv_err = ev.session_errors(dev.assign(simulator="kaggle", scenario="bench", tier="cv", condition="cv"), oof)
 cv_tab = ev.summary_table(cv_err)
@@ -379,11 +455,19 @@ per_t = pd.DataFrame({n: metrics.regression_table(dev, p)["mse_K2"] for n, p in 
 cv_tab = cv_tab.join(per_t.drop(columns="mean").add_prefix("mse_")).sort_values("mse_K2")
 cv_tab.round(2)
 
+# %% [markdown]
+# **What we see.** Ranked by MAE instead of MSE, the order changes: MLP 1.28 K, linear_ewma 1.34, GRU 1.40, TNN 1.47. The TNN wins on MSE mainly because its worst case is much smaller (max error 19 K, against 80 K or more for linear_ewma, MLP and LightGBM). For a protection system the worst case matters most, which is why we kept MSE as the main metric. The rotor magnet (pm) is the hardest target for every model.
+
 # %%
 best_cv = cv_tab.index[0]
 print(f"Friedman test (do the models differ?):", {k: v for k, v in ev.friedman(cv_err).items() if k != "mean_rank"})
 print(f"Paired Wilcoxon tests against the best model '{best_cv}' (per-session MSE, Holm corrected):")
 ev.paired_tests(cv_err, best_cv).round(4)
+
+# %% [markdown]
+# **Result.** Friedman confirms the models differ (p = 6.5e-54). But compared against the TNN, only LightGBM and the two baselines are significantly worse. The GRU (Holm p = 0.67), linear_ewma (0.62) and MLP (0.36) are statistically tied with it on bench data.
+#
+# The TNN actually has the lower error in only 27, 26 and 18 of the 63 sessions against those three. So on real bench data we can only say the TNN is in the top group, not that it's the best.
 
 # %%
 order = cv_tab.index.tolist()
@@ -393,6 +477,9 @@ ax.boxplot(data, tick_labels=order, showfliers=True)
 ax.set_yscale("log"); ax.set_ylabel("per-session MSE (K²)")
 ax.set_title(f"Out-of-fold error per development session ({K}-fold, grouped by session)")
 plt.tight_layout(); plt.savefig(FIG / "train_cv_boxplot.png", dpi=150); plt.show()
+
+# %% [markdown]
+# **What we see.** This explains the previous table. MLP and linear_ewma have lower medians than the TNN, but they also have a few disastrous sessions (up to about 300 to 400 K²). The TNN has the narrowest spread: every session falls between about 1 and 17 K². Its strength is consistency, not winning every session.
 
 # %% [markdown]
 # ## 6. Learning curve: how much bench data is needed?
@@ -418,6 +505,13 @@ for name, g in lc.groupby("model"):
 ax.set_xlabel("hours of training data"); ax.set_ylabel("held-out MSE (K²)"); ax.set_yscale("log"); ax.legend()
 ax.set_title("Learning curve")
 plt.tight_layout(); plt.savefig(FIG / "train_learning_curve.png", dpi=150); plt.show()
+
+# %% [markdown]
+# **What we see.**
+# - LightGBM keeps improving all the way to 164 h of data (from about 130 K² at 12 h down to 5.6 K²).
+# - Ridge with moving averages levels off after about 35 h and then gets slightly worse (6.6 to 8.5 K²).
+#
+# So the linear model is limited by its form, not by the amount of data. More bench data would mainly help the tree model.
 
 # %% [markdown]
 # ## 7. Final models
@@ -454,6 +548,24 @@ hold_tab = hold_tab.join(pd.DataFrame({n: metrics.regression_table(hold, p)["mse
                          .drop(columns="mean").add_prefix("mse_")).sort_values("mse_K2")
 hold_tab.round(3)
 
+# %% [markdown]
+# **Result on the 6 untouched sessions** (MSE in K²):
+#
+# | Model | MSE |
+# | --- | --- |
+# | TNN | 3.34 |
+# | MLP | 3.53 |
+# | GRU | 3.85 |
+# | LightGBM | 5.55 |
+# | linear_ewma | 8.49 |
+#
+# What this shows:
+# - These are close to the cross-validation numbers, so model selection didn't overfit.
+# - The TNN's worst error is 7.8 K, against 16.9 to 68 K for the others.
+# - Its 95% upper bound holds 95.1% of the time, right on target.
+# - By MAE the MLP is still slightly better (1.24 K vs 1.41 K).
+# - Model size differs a lot: TNN 822 parameters, GRU 4,612, LightGBM about 300k.
+
 # %%
 pid = 60
 s = hold[hold[GROUP] == pid]
@@ -470,6 +582,9 @@ fig.suptitle(f"Held-out real session {pid}")
 plt.tight_layout(); plt.savefig(FIG / "train_holdout_session60.png", dpi=150); plt.show()
 
 # %% [markdown]
+# **What we see.** All three models track the stator temperatures almost perfectly. The magnet is where they differ: the TNN runs 1 to 3 °C warm between minutes 10 and 45, and LightGBM is noisier and dips around minute 65. These errors are small, but the magnet is the temperature you can't measure in a car, so it matters most.
+
+# %% [markdown]
 # ### Embedded feature importance (LightGBM gain)
 
 # %%
@@ -479,6 +594,9 @@ fig, ax = plt.subplots(figsize=(8, 5))
 ax.barh(imp.index[::-1], imp.values[::-1], color=BLUE); ax.set_xlabel("share of total gain (mean over targets)")
 ax.set_title("LightGBM: most important features")
 plt.tight_layout(); plt.savefig(FIG / "train_lgbm_importance.png", dpi=150); plt.show()
+
+# %% [markdown]
+# **What we see.** Coolant averages dominate (5-minute span 25% of the gain, 10-minute span 16%). Next come the i_d averages (12% and 9%), then a 60-minute speed feature. That matches the physics: coolant sets the baseline, and field-weakening current and speed drive the extra losses on top of it. Ambient doesn't appear because it was dropped in section 3.
 
 # %%
 summary = {
@@ -491,3 +609,6 @@ summary = {
 cv_err.to_csv(OUT / "cv_session_errors.csv", index=False)
 hold_tab.to_csv(OUT / "holdout_real.csv")
 print(json.dumps(summary, indent=2, default=float))
+
+# %% [markdown]
+# **Saved.** Spans, chosen hyperparameters and all scores go into `runs/final`. Notebook 04 loads the trained models from there and doesn't retrain anything.
