@@ -8,7 +8,7 @@ from thermotwin.config import GROUP, INPUTS, TARGETS
 @pytest.mark.parametrize("name", models.LADDER)
 def test_each_model_fits_and_predicts(small_df, name, tmp_path):
     tr, te = splits.by_profiles(small_df, [4])
-    kw = {"epochs": 2, "verbose": False} if name in {"gru", "tnn", "lptn"} else {}
+    kw = {"epochs": 2, "verbose": False} if name in {"gru", "tnn"} else {}
     if name == "lgbm":
         kw = {"n_estimators": 20}
     m = models.make(name, **kw).fit(tr)

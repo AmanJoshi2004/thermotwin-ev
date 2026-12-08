@@ -62,7 +62,7 @@ def test_alarm_metrics_simple():
 
 def test_headroom_engine(small_df):
     tr, te = splits.by_profiles(small_df, [4])
-    m = models.make("lptn", epochs=2, verbose=False).fit(tr)
+    m = models.make("tnn", epochs=2, verbose=False).fit(tr)
     eng = HeadroomEngine(m, limits={t: 500.0 for t in TARGETS}, horizon_s=120, hold_s=30)
     eng.sync(te.iloc[:200])
     ttl = eng.time_to_limit()

@@ -1,15 +1,13 @@
-"""Recurrent models with a state (rungs 4-5 and the fitted reference LPTN).
+"""Recurrent models with a state (rungs 4-5).
 
 - GRUModel: black-box recurrent network (rung 4).
 - TNNModel: thermal neural network (rung 5, proposed). Its state is the 4 temperatures;
   small networks output thermal conductances and power losses, and learnable heat
   capacities integrate them (after Kirchgaessner, Wallscheid & Boecker, 2023).
-- LPTNModel: the same structure with constant conductances and non-negative linear loss
-  terms. Few parameters, physically monotone. Used as the ThermoBench reference simulator.
 
-All three are trained on session data downsampled by window averaging (default 4 -> 0.5 Hz)
+Both are trained on session data downsampled by window averaging (default 4 -> 0.5 Hz)
 with truncated backpropagation through time, and run in physical time (dt in seconds),
-so the TNN and LPTN can also step at 2 Hz online.
+so they can also step at 2 Hz online.
 """
 
 from __future__ import annotations
@@ -110,38 +108,6 @@ class TNNCell(nn.Module):
         flow = g * (nodes[:, self.pj] - nodes[:, self.pi])  # heat from j into i
         q = p.clone()
         q = q.index_add(1, self.pi, flow)
-        back = -flow[:, self.pj < len(TARGETS)]
-        q = q.index_add(1, self.pj[self.pj < len(TARGETS)], back)
-        return T + dt * torch.exp(self.log_inv_cap) * q
-
-
-class LPTNCell(nn.Module):
-    """Physics-only network: constant conductances, non-negative linear losses."""
-
-    def __init__(self, i_s_idx: int, speed_idx: int):
-        super().__init__()
-        n_t = len(TARGETS)
-        self.i_s_idx, self.speed_idx = i_s_idx, speed_idx
-        self.g_raw = nn.Parameter(torch.full((len(PAIRS),), -2.0))
-        self.g_air_speed = nn.Parameter(torch.tensor(-3.0))
-        self.w_raw = nn.Parameter(torch.full((n_t, 4), -3.0))
-        self.log_inv_cap = nn.Parameter(torch.full((n_t,), math.log(2e-3)))
-        i, j = zip(*PAIRS)
-        self.register_buffer("pi", torch.tensor(i))
-        self.register_buffer("pj", torch.tensor(j))
-        # index of the rotor-to-tooth pair (pm=0, stator_tooth=2): airgap convection grows with speed
-        self.air = PAIRS.index((0, 2))
-
-    def forward(self, x: torch.Tensor, T: torch.Tensor, dt: float) -> torch.Tensor:
-        i_s = x[:, self.i_s_idx].abs()
-        n = x[:, self.speed_idx].abs()
-        phi = torch.stack([i_s**2, n**1.5, n**2, i_s**2 * n], dim=-1)  # loss proxies, all >= 0
-        p = phi @ nn.functional.softplus(self.w_raw).T
-        g = nn.functional.softplus(self.g_raw).expand(x.shape[0], -1).clone()
-        g[:, self.air] = g[:, self.air] + nn.functional.softplus(self.g_air_speed) * n
-        nodes = torch.cat([T, x[:, : len(TEMP_COLS)]], dim=-1)
-        flow = g * (nodes[:, self.pj] - nodes[:, self.pi])
-        q = p.index_add(1, self.pi, flow)
         back = -flow[:, self.pj < len(TARGETS)]
         q = q.index_add(1, self.pj[self.pj < len(TARGETS)], back)
         return T + dt * torch.exp(self.log_inv_cap) * q
@@ -318,19 +284,6 @@ class TNNModel(SeqModel):
 
     def _build(self, n_in):
         return _ThermalNet(TNNCell(n_in, self.hidden))
-
-
-class LPTNModel(SeqModel):
-    name = "lptn"
-
-    def __init__(self, **kw):
-        kw.setdefault("lr", 2e-2)
-        super().__init__(**kw)
-
-    def _build(self, n_in):
-        i_s = len(TEMP_COLS) + OTHER_COLS.index("i_s")
-        n = len(TEMP_COLS) + OTHER_COLS.index("motor_speed")
-        return _ThermalNet(LPTNCell(i_s, n))
 
 
 class _SeqStreamer:

@@ -221,7 +221,7 @@ def render(pos: int, eng: HeadroomEngine | None, reveal: bool):
             h[4].metric("Max current for the next 60 s", f"{imax:.0f} A" if imax is not None else "n/a",
                         f"now {i_now:.0f} A", delta_color="off")
         else:
-            st.info("Headroom and forecast need a sequence model (tnn, lptn or gru). Pick one in the sidebar.")
+            st.info("Headroom and forecast need a sequence model (tnn or gru). Pick one in the sidebar.")
     fc = forecast(eng)
     clock_ph.markdown(f"**t = {minutes[pos]:.1f} min** of {minutes[-1]:.1f}")
     for ph, t in zip(chart_phs, TARGETS):

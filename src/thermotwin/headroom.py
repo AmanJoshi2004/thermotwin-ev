@@ -1,7 +1,7 @@
 """Thermal headroom: how long the motor can hold its current load, and how much current
 it can sustain, before the conformal upper bound of any temperature reaches its limit.
 
-Works with the stateful sequence models (TNN, LPTN, GRU): we copy the live state and roll
+Works with the stateful sequence models (TNN, GRU): we copy the live state and roll
 the model forward on hypothetical future inputs.
 """
 
@@ -44,7 +44,7 @@ class HeadroomEngine:
 
     def __post_init__(self):
         if not isinstance(self.model, SeqModel):
-            raise TypeError("headroom needs a sequence model (tnn, lptn or gru)")
+            raise TypeError("headroom needs a sequence model (tnn or gru)")
         self.streamer = self.model.streamer()
         self.q = np.array([self.q_upper.get(t, 0.0) for t in TARGETS])
         self.lim = np.array([self.limits[t] for t in TARGETS])

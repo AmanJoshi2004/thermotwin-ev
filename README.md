@@ -64,8 +64,6 @@ Demo:
 
 ```bash
 streamlit run app/dashboard.py                           # http://localhost:8501, run folder runs/final
-THERMOTWIN_RUN=runs/final uvicorn api.main:app --port 8000
-python scripts/replay.py --scenario us06_desert --speedup 50
 ```
 
 **macOS note:** LightGBM and PyTorch each bring their own OpenMP library. `import thermotwin`
@@ -83,7 +81,7 @@ src/thermotwin/
   splits.py          session-based splits and GroupKFold (never random rows)
   models/
     tabular.py       coolant floor, ridge (raw / EWMA), LightGBM, MLP
-    sequence.py      GRU, thermal neural network (TNN), small fitted LPTN (headroom tests)
+    sequence.py      GRU, thermal neural network (TNN)
   physics.py         motor electrical model identified from data (MTPA + field weakening)
   sim/               the test-data simulators
     network.py       batched implicit thermal-network solver + loss model
@@ -94,7 +92,6 @@ src/thermotwin/
   conformal.py       one-sided 95% upper bounds (+ adaptive conformal)
   headroom.py        time to limit, max sustainable current
   train.py           command-line training (used by CI with --synthetic)
-api/main.py          FastAPI: /health, /predict, WebSocket /stream
 app/dashboard.py     Streamlit dashboard
 tests/               unit tests (GitHub Actions on every push)
 ```
@@ -176,10 +173,6 @@ Proposed model: **TNN** (thermal neural network). Mean squared error in K² over
   held-out sessions to 4.2 to 5.1 K RMSE (rotor magnet about 7 K).
 
 Report material, mapped to the grading rubric: [docs/REPORT_NOTES.md](docs/REPORT_NOTES.md).
-
-## Working together
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch workflow and a suggested split of work.
 
 ## Credits
 

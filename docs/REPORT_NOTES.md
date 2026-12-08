@@ -23,8 +23,7 @@ temperatures and turns them into decisions the car can act on:
 - an over-temperature alarm based on a 95% upper bound.
 
 The people who would use this are powertrain and controls engineers. For drivers it would mean
-less unnecessary power cutting. We have a working demo (`streamlit run app/dashboard.py`) and a
-small API in `api/`.
+less unnecessary power cutting. We have a working demo (`streamlit run app/dashboard.py`).
 
 **ML formulation [5].** This is sequence regression.
 - Input: 7 signals at 2 Hz (ambient, coolant, u_d, u_q, i_d, i_q, motor speed).

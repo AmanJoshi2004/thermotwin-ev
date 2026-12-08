@@ -43,7 +43,7 @@ def parse_args(argv=None):
                    help="held-out development sessions (default: literature 60 62 74, or 2 random for synthetic)")
     p.add_argument("--cal-profiles", type=int, nargs="*", default=None,
                    help="sessions used for early stopping and conformal calibration (default: 3 random from train)")
-    p.add_argument("--epochs", type=int, default=40, help="epochs for gru/tnn/lptn")
+    p.add_argument("--epochs", type=int, default=40, help="epochs for gru/tnn")
     p.add_argument("--quick", action="store_true", help="few epochs and trees, for smoke tests")
     p.add_argument("--out", default="runs/latest")
     p.add_argument("--seed", type=int, default=0)
@@ -51,7 +51,7 @@ def parse_args(argv=None):
 
 
 def model_kwargs(name: str, args) -> dict:
-    if name in {"gru", "tnn", "lptn"}:
+    if name in {"gru", "tnn"}:
         return {"epochs": 5 if args.quick else args.epochs, "seed": args.seed}
     if name == "lgbm":
         return {"n_estimators": 60 if args.quick else 600, "seed": args.seed}
