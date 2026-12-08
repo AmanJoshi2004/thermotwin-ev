@@ -137,9 +137,9 @@ INPUT_COLS = ["ambient", "coolant", "u_d", "u_q", "i_d", "i_q", "motor_speed"]
 FORECAST_MIN = 10          # forecast horizon shown after "now" (load held constant)
 FPS = 5                    # playback frames per second
 EST, TRUE, FC = f"Model estimate ({model_name})", "True temperature", "Forecast if load is held"
-COLORS = {EST: "#ff7a00", TRUE: "#3b8bff", FC: "#ff7a00"}   # readable on light and dark themes
+COLORS = {EST: "#e8112d", TRUE: "#1f6fff", FC: "#e8112d"}   # readable on light and dark themes
 DASHES = {EST: [1, 0], TRUE: [1, 0], FC: [6, 4]}
-WIDTHS = {EST: 3.2, TRUE: 2.0, FC: 2.4}
+WIDTHS = {EST: 3.0, TRUE: 3.0, FC: 2.4}
 is_seq = model.kind == "seq"
 step = max(1, len(x) // 1500)
 x_max = float(minutes[-1]) + (FORECAST_MIN if is_seq else 0)
@@ -185,7 +185,7 @@ def make_chart(t: str, pos: int, reveal: bool, fc: np.ndarray | None) -> alt.Cha
     xs = alt.X("minute:Q", title="minutes", scale=xsc)
     ys = alt.Y("temp:Q", title="°C", scale=ysc)
     band = alt.Chart(pd.DataFrame({"minute": m, "lo": pred[t].to_numpy()[idx], "hi": upper[t].to_numpy()[idx]})
-                     ).mark_area(opacity=0.18, color=COLORS[EST]).encode(x=xs, y=alt.Y("lo:Q", scale=ysc), y2="hi:Q")
+                     ).mark_area(opacity=0.15, color=COLORS[EST]).encode(x=xs, y=alt.Y("lo:Q", scale=ysc), y2="hi:Q")
     lines = alt.Chart(long).mark_line(clip=True).encode(
         x=xs, y=ys, detail="series:N",
         color=alt.Color("series:N", scale=alt.Scale(domain=dom, range=[COLORS[s] for s in dom]),
@@ -193,8 +193,8 @@ def make_chart(t: str, pos: int, reveal: bool, fc: np.ndarray | None) -> alt.Cha
         strokeDash=alt.StrokeDash("series:N", scale=alt.Scale(domain=dom, range=[DASHES[s] for s in dom]), legend=None),
         strokeWidth=alt.StrokeWidth("series:N", scale=alt.Scale(domain=dom, range=[WIDTHS[s] for s in dom]), legend=None))
     lim = pd.DataFrame({"lim": [limits[t]], "label": [f"limit {limits[t]:.0f} °C"], "minute": [x_max]})
-    rule = alt.Chart(lim).mark_rule(color="#e5484d", strokeDash=[6, 4], strokeWidth=1.5).encode(y="lim:Q")
-    rule_txt = alt.Chart(lim).mark_text(color="#e5484d", align="right", dy=-7, fontSize=11).encode(
+    rule = alt.Chart(lim).mark_rule(color="#f5a524", strokeDash=[6, 4], strokeWidth=1.5).encode(y="lim:Q")
+    rule_txt = alt.Chart(lim).mark_text(color="#f5a524", align="right", dy=-7, fontSize=11).encode(
         x=alt.X("minute:Q", scale=xsc), y="lim:Q", text="label:N")
     now = pd.DataFrame({"m": [minutes[pos]], "label": ["now"], "y": [Y_RANGE[t][1]]})
     now_rule = alt.Chart(now).mark_rule(color="#9a9a9a", strokeWidth=1.5).encode(x=alt.X("m:Q", scale=xsc))
@@ -238,9 +238,9 @@ pos = int(min(len(x) - 1, pos_min * 120))
 clock_ph = pc[2].empty()
 metrics_ph = st.empty()
 chart_phs = [st.empty() for _ in TARGETS]
-st.caption("Orange: model estimate, shaded up to its one-sided 95% upper bound. Blue: true temperature (measured, or "
-           "simulated on ThermoBench). Orange dashed: forecast for the next 10 minutes if the present load is held. "
-           "Red dashed: limit. Grey line: now.")
+st.caption("Red: model estimate, shaded up to its one-sided 95% upper bound. Blue: true temperature (measured, or "
+           "simulated on ThermoBench). Red dashed: forecast for the next 10 minutes if the present load is held. "
+           "Amber dashed: limit. Grey line: now.")
 
 eng = HeadroomEngine(model, q_upper=q, limits=limits) if is_seq else None
 if not play:

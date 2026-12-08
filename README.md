@@ -3,6 +3,8 @@
 **A virtual temperature sensor and thermal headroom forecaster for EV traction motors.**
 CS 441 (Applied Machine Learning) final project.
 
+**Presentation video, dashboard demo and slides:** [Google Drive folder](https://drive.google.com/drive/folders/1dGIzzx15FH2TkgtCrM10dLluS6jIwxpg)
+
 An electric car cannot put a temperature sensor on its spinning rotor, so it guesses the
 magnet temperature and cuts power early to be safe. ThermoTwin estimates the four internal
 temperatures of a permanent magnet synchronous motor (rotor magnet, stator yoke, stator
@@ -65,6 +67,11 @@ Demo:
 ```bash
 streamlit run app/dashboard.py                           # http://localhost:8501, run folder runs/final
 ```
+
+The dashboard replays a ThermoBench scenario or a recorded session (▶ Play or the time slider)
+and shows the model estimate (red) against the true temperature (blue), the 95% upper bound,
+a 10-minute forecast, time to limit and the maximum safe current. A recording is in the
+Drive folder linked above.
 
 **macOS note:** LightGBM and PyTorch each bring their own OpenMP library. `import thermotwin`
 imports LightGBM first and makes PyTorch single-threaded on macOS, which avoids a crash and a
